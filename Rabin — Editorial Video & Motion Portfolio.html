@@ -1,0 +1,2972 @@
+<!DOCTYPE html>
+<html lang="en" data-comfort="pure" data-motion="full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rabin — Editorial Cutting, Pacing &amp; Motion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              '"SF Pro Display"',
+              '"SF Pro Text"',
+              '-apple-system',
+              'BlinkMacSystemFont',
+              '"Inter"',
+              '"Helvetica Neue"',
+              'sans-serif'
+            ],
+            mono: [
+              '"JetBrains Mono"',
+              'ui-monospace',
+              'SFMono-Regular',
+              'Menlo',
+              'monospace'
+            ]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & COMFORT / MOTION PREFERENCES
+       ===================================================================== */
+    :root {
+      --font-sans: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --accent: #0066cc;
+      --accent-hover: #0071e3;
+      --accent-soft: rgba(0, 102, 204, 0.12);
+
+      /* Light gallery surfaces */
+      --bg-light: #ffffff;
+      --bg-light-alt: #fbfbfd;
+      --card-light: #ffffff;
+      --ink-light: #1d1d1f;
+      --ink-light-muted: #6e6e73;
+      --line-light: rgba(0, 0, 0, 0.09);
+      --input-light: #f5f5f7;
+
+      /* Dark cinema surfaces */
+      --bg-dark: #000000;
+      --bg-dark-alt: #0a0a0c;
+      --card-dark: #111114;
+      --ink-dark: #f5f5f7;
+      --ink-dark-muted: #a1a1a6;
+      --line-dark: rgba(255, 255, 255, 0.12);
+      --input-dark: #16161a;
+
+      /* Frosted navigation & overlays */
+      --nav-bg: rgba(10, 10, 12, 0.78);
+      --backdrop-glass: rgba(0, 0, 0, 0.76);
+
+      --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+      --motion-duration: 240ms;
+    }
+
+    /* Low-glare Warm Paper / Soft Charcoal comfort tint for extended client review */
+    html[data-comfort="warm"] {
+      --bg-light: #f7f4ee;
+      --bg-light-alt: #f2eee6;
+      --card-light: #fcfaf6;
+      --ink-light: #1c1a17;
+      --ink-light-muted: #666159;
+      --line-light: rgba(28, 26, 23, 0.11);
+      --input-light: #efeae0;
+
+      --bg-dark: #141312;
+      --bg-dark-alt: #191816;
+      --card-dark: #1e1d1a;
+      --ink-dark: #f3efe8;
+      --ink-dark-muted: #aba499;
+      --line-dark: rgba(243, 239, 232, 0.13);
+      --input-dark: #252320;
+
+      --nav-bg: rgba(20, 19, 18, 0.82);
+    }
+
+    html[data-motion="reduced"] {
+      scroll-behavior: auto;
+      --motion-duration: 0ms;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 56px;
+      font-family: var(--font-sans);
+      background-color: var(--bg-dark);
+      color: var(--ink-dark);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background-color: var(--bg-dark);
+      color: var(--ink-dark);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .display-title {
+      letter-spacing: -0.03em;
+    }
+
+    .section-title {
+      letter-spacing: -0.025em;
+    }
+
+    .top-nav {
+      height: 48px;
+      background: var(--nav-bg);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--line-dark);
+    }
+
+    .glass-overlay {
+      background: var(--backdrop-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .surface-dark {
+      background-color: var(--bg-dark);
+      color: var(--ink-dark);
+      border-top: 1px solid var(--line-dark);
+    }
+
+    .surface-dark-alt {
+      background-color: var(--bg-dark-alt);
+      color: var(--ink-dark);
+      border-top: 1px solid var(--line-dark);
+    }
+
+    .card-dark {
+      background-color: var(--card-dark);
+      border: 1px solid var(--line-dark);
+    }
+
+    .input-dark {
+      background-color: var(--input-dark);
+      border: 1px solid var(--line-dark);
+      color: var(--ink-dark);
+    }
+
+    .surface-light {
+      background-color: var(--bg-light);
+      color: var(--ink-light);
+      border-top: 1px solid var(--line-light);
+    }
+
+    .surface-light-alt {
+      background-color: var(--bg-light-alt);
+      color: var(--ink-light);
+      border-top: 1px solid var(--line-light);
+    }
+
+    .card-light {
+      background-color: var(--card-light);
+      border: 1px solid var(--line-light);
+    }
+
+    .input-light {
+      background-color: var(--input-light);
+      border: 1px solid var(--line-light);
+      color: var(--ink-light);
+    }
+
+    .text-muted-dark {
+      color: var(--ink-dark-muted);
+    }
+
+    .text-muted-light {
+      color: var(--ink-light-muted);
+    }
+
+    .hairline-dark {
+      border-color: var(--line-dark);
+    }
+
+    .hairline-light {
+      border-color: var(--line-light);
+    }
+
+    .calm-transition {
+      transition:
+        background-color var(--motion-duration) var(--ease-calm),
+        border-color var(--motion-duration) var(--ease-calm),
+        color var(--motion-duration) var(--ease-calm),
+        transform var(--motion-duration) var(--ease-calm),
+        opacity var(--motion-duration) var(--ease-calm);
+    }
+
+    .lift-card:hover {
+      transform: translateY(-2px);
+    }
+
+    html[data-motion="reduced"] .lift-card:hover {
+      transform: none;
+    }
+
+    /* Accessible keyboard focus rings using restraint accent */
+    :focus-visible {
+      outline: 2px solid var(--accent-hover);
+      outline-offset: 2px;
+    }
+
+    .light-zone :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <!-- =====================================================================
+       1. STICKY FROSTED TOP NAVIGATION BAR (48px)
+       ===================================================================== -->
+  <header class="top-nav fixed top-0 inset-x-0 z-40">
+    <div class="max-w-[1220px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+      <!-- Left: Custom Geometric Mark + RABIN Wordmark -->
+      <a href="#top" class="flex items-center gap-2.5 text-[13.5px] font-semibold tracking-[0.14em] uppercase text-[var(--ink-dark)] shrink-0">
+        <svg class="w-4 h-4 text-[var(--ink-dark)] shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+          <line x1="7.5" y1="2" x2="7.5" y2="18" stroke="currentColor" stroke-width="1.25" />
+          <circle cx="13" cy="10" r="2.2" fill="#0071e3" />
+        </svg>
+        <span>RABIN</span>
+      </a>
+
+      <!-- Center/Right Editorial Links -->
+      <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-7 text-[12.5px] text-[var(--ink-dark-muted)]">
+        <a href="#cuts" class="calm-transition hover:text-[var(--ink-dark)]">Selected Cuts</a>
+        <a href="#pacing" class="calm-transition hover:text-[var(--ink-dark)]">Pacing &amp; Craft</a>
+        <a href="#reviews" class="calm-transition hover:text-[var(--ink-dark)]">Client Reviews</a>
+        <a href="#brief" class="calm-transition hover:text-[var(--ink-dark)]">Brief</a>
+      </nav>
+
+      <!-- Right Utility: Comfort Tint, Motion Toggle & Local Cut Lab -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          id="comfortTintToggleBtn"
+          type="button"
+          aria-pressed="false"
+          title="Switch between Pure Gallery/Cinema contrast and low-glare Warm Paper/Soft Charcoal tint"
+          class="calm-transition px-2.5 sm:px-3 py-1 rounded-full border hairline-dark bg-white/[0.05] hover:bg-white/[0.11] text-[11.5px] font-medium text-[var(--ink-dark)] cursor-pointer"
+        >
+          <span id="comfortTintLabel">Comfort Tint: Off</span>
+        </button>
+
+        <button
+          id="motionPrefToggleBtn"
+          type="button"
+          aria-pressed="true"
+          title="Toggle calm motion animations"
+          class="calm-transition hidden sm:inline-flex items-center px-2.5 py-1 rounded-full border hairline-dark bg-white/[0.04] hover:bg-white/[0.11] text-[11.5px] font-medium text-[var(--ink-dark-muted)] hover:text-[var(--ink-dark)] cursor-pointer"
+        >
+          <span id="motionPrefLabel">Motion: On</span>
+        </button>
+
+        <button
+          id="openCutLabBtn"
+          type="button"
+          class="calm-transition px-3 py-1 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-[11.5px] sm:text-[12px] font-medium cursor-pointer"
+        >
+          Local Cut Lab
+        </button>
+
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobileMenuPanel"
+          aria-label="Toggle menu"
+          class="md:hidden w-7 h-7 rounded-full border hairline-dark text-[var(--ink-dark)] flex items-center justify-center hover:bg-white/[0.08] cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="4" y1="8" x2="20" y2="8"></line>
+            <line x1="4" y1="16" x2="20" y2="16"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenuPanel" class="hidden md:hidden bg-[var(--bg-dark-alt)]/95 border-b hairline-dark px-4 py-3 space-y-1.5 text-[13px]">
+      <a href="#cuts" class="mobile-nav-item block py-1.5 text-[var(--ink-dark)]">Selected Cuts</a>
+      <a href="#pacing" class="mobile-nav-item block py-1.5 text-[var(--ink-dark)]">Pacing &amp; Craft</a>
+      <a href="#reviews" class="mobile-nav-item block py-1.5 text-[var(--ink-dark)]">Client Reviews</a>
+      <a href="#brief" class="mobile-nav-item block py-1.5 text-[var(--ink-dark)]">Brief</a>
+      <button id="mobileMotionToggleBtn" type="button" class="block py-1.5 text-left text-[12px] text-[var(--ink-dark-muted)] cursor-pointer">
+        Toggle Motion Preference
+      </button>
+    </div>
+  </header>
+
+  <!-- Non-blocking Status Notification (No alert/confirm dialogs) -->
+  <div id="liveStatusBar" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-[120] pointer-events-none opacity-0 translate-y-2 calm-transition">
+    <div class="card-dark text-[var(--ink-dark)] rounded-full px-4 py-2 text-[12px] font-medium flex items-center gap-2.5 max-w-[92vw]">
+      <span id="liveStatusIndicator" class="w-1.5 h-1.5 rounded-full bg-[#0071e3] shrink-0"></span>
+      <span id="liveStatusMessage" class="truncate"></span>
+    </div>
+  </div>
+
+  <main id="top" class="pt-[48px]">
+    <!-- =====================================================================
+         2. HERO & LIVE SHOWREEL STAGE (Cinema Dark)
+         ===================================================================== -->
+    <section class="surface-dark pt-14 sm:pt-20 pb-20 sm:pb-28 px-4 sm:px-6 border-t-0">
+      <div class="max-w-[1160px] mx-auto">
+        <div class="max-w-[820px]">
+          <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-dark-muted)]">
+            Editorial Cutting · Scene Breakdowns · Kinetic Motion
+          </p>
+
+          <h1 class="display-title mt-4 text-[40px] sm:text-[62px] md:text-[72px] font-semibold leading-[1.03] text-[var(--ink-dark)]">
+            Rhythm that holds the frame.
+          </h1>
+
+          <p class="mt-5 text-[17px] sm:text-[20px] font-normal leading-[1.48] tracking-[-0.015em] text-[var(--ink-dark-muted)] max-w-[650px]">
+            Edited with quiet discipline for commercial spots, vertical stories, and narrative breakdowns—where every cut earns its place and sound carries the turn.
+          </p>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a href="#cuts" class="calm-transition px-5 py-2.5 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-[13.5px] font-medium">
+              Explore Selected Cuts
+            </a>
+            <a href="#reviews" class="calm-transition px-5 py-2.5 rounded-full border hairline-dark bg-white/[0.04] hover:bg-white/[0.09] text-[var(--ink-dark)] text-[13.5px] font-medium">
+              Client Notes &amp; Reviews
+            </a>
+            <button id="heroLoadVideoBtn" type="button" class="calm-transition px-4 py-2.5 rounded-full text-[13px] font-medium text-[var(--ink-dark-muted)] hover:text-[var(--ink-dark)] underline underline-offset-4 cursor-pointer">
+              Load Local Video to Monitor
+            </button>
+            <input id="heroDirectFileInput" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" class="hidden" />
+          </div>
+        </div>
+
+        <!-- Showreel Monitor Stage -->
+        <div id="heroStageWrap" class="mt-12 sm:mt-14 rounded-[20px] card-dark overflow-hidden">
+          <!-- Monitor Top Bar -->
+          <div class="px-4 sm:px-6 py-3.5 border-b hairline-dark bg-[var(--bg-dark-alt)] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span id="heroSourceBadge" class="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-dark)] shrink-0">
+                Rhythm Study · 24.00 FPS
+              </span>
+              <span id="heroStudySubline" class="hidden sm:inline font-mono text-[11px] text-[var(--ink-dark-muted)] truncate">
+                Hard Cut on Transient · Match-Cut Axis · Optical Flow Cadence
+              </span>
+            </div>
+
+            <!-- Study Mode Switcher (shown when in procedural study mode) -->
+            <div id="heroStudyModeGroup" role="tablist" aria-label="Showreel cadence study" class="flex items-center gap-1 p-1 rounded-full bg-[var(--input-dark)] border hairline-dark">
+              <button type="button" role="tab" aria-selected="true" data-study="cadence" class="hero-study-tab calm-transition px-3 py-1 rounded-full text-[11px] font-medium bg-[#0066cc] text-white cursor-pointer">
+                Cut Cadence
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-study="matchcut" class="hero-study-tab calm-transition px-3 py-1 rounded-full text-[11px] font-medium text-[var(--ink-dark-muted)] hover:text-[var(--ink-dark)] cursor-pointer">
+                Match Cut
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-study="optical" class="hero-study-tab calm-transition px-3 py-1 rounded-full text-[11px] font-medium text-[var(--ink-dark-muted)] hover:text-[var(--ink-dark)] cursor-pointer">
+                Optical Flow
+              </button>
+            </div>
+
+            <!-- Button to return to study mode when a local file is loaded -->
+            <button id="heroRestoreStudyBtn" type="button" class="hidden calm-transition px-3 py-1 rounded-full border hairline-dark text-[11px] font-medium text-[var(--ink-dark-muted)] hover:text-[var(--ink-dark)] cursor-pointer">
+              Return to Cadence Study
+            </button>
+          </div>
+
+          <!-- 16:9 Stage Viewport -->
+          <div class="relative w-full aspect-video bg-[#000000] flex items-center justify-center overflow-hidden">
+            <canvas id="heroCadenceCanvas" class="w-full h-full block"></canvas>
+            <video id="heroLocalVideo" class="hidden w-full h-full object-contain bg-[#000000]" controls playsinline preload="metadata"></video>
+          </div>
+
+          <!-- Monitor Transport & Audio Pulse Bar -->
+          <div class="px-4 sm:px-6 py-3.5 border-t hairline-dark bg-[var(--bg-dark-alt)] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="heroTransportBtn" type="button" class="calm-transition h-8 px-3.5 rounded-full border hairline-dark bg-white/[0.05] hover:bg-white/[0.11] text-[12px] font-medium text-[var(--ink-dark)] cursor-pointer">
+                <span id="heroTransportLabel">Pause</span>
+              </button>
+
+              <button id="heroAudioPulseBtn" type="button" aria-pressed="false" class="calm-transition h-8 px-3.5 rounded-full border hairline-dark bg-transparent hover:bg-white/[0.08] text-[12px] font-medium text-[var(--ink-dark-muted)] hover:text-[var(--ink-dark)] flex items-center gap-2 cursor-pointer">
+                <span id="heroAudioIndicator" class="w-1.5 h-1.5 rounded-full bg-[#6e6e73]"></span>
+                <span id="heroAudioPulseLabel">Enable Audio Pulse</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-4 font-mono text-[11px] text-[var(--ink-dark-muted)] tabular-nums">
+              <span id="heroBeatReadout" class="text-[var(--ink-dark)]">BEAT 01 / 08</span>
+              <span id="heroTimecodeReadout">00:00:00:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. SELECTED CUTS ARCHIVE & CINEMA LIGHTBOX (Light Gallery Band)
+         ===================================================================== -->
+    <section id="cuts" class="light-zone surface-light py-20 sm:py-28 px-4 sm:px-6">
+      <div class="max-w-[1220px] mx-auto">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b hairline-light">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-light-muted)]">
+              Selected Cuts Archive
+            </p>
+            <h2 class="section-title mt-2.5 text-[32px] sm:text-[46px] font-semibold leading-[1.06] text-[var(--ink-light)]">
+              Cuts built around story weight.
+            </h2>
+          </div>
+
+          <!-- Editorial Filter Bar -->
+          <div id="cutFilterBar" role="tablist" aria-label="Filter selected cuts" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" role="tab" aria-selected="true" data-category="All" class="cut-filter-btn calm-transition px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#0066cc] text-white cursor-pointer">
+              All
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-category="Short-Form (9:16)" class="cut-filter-btn calm-transition px-3.5 py-1.5 rounded-full text-[12.5px] font-medium card-light text-[var(--ink-light)] hover:border-black/25 cursor-pointer">
+              Short-Form (9:16)
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-category="Widescreen (16:9)" class="cut-filter-btn calm-transition px-3.5 py-1.5 rounded-full text-[12.5px] font-medium card-light text-[var(--ink-light)] hover:border-black/25 cursor-pointer">
+              Widescreen (16:9)
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-category="Scene Breakdown" class="cut-filter-btn calm-transition px-3.5 py-1.5 rounded-full text-[12.5px] font-medium card-light text-[var(--ink-light)] hover:border-black/25 cursor-pointer">
+              Scene Breakdown
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-category="Commercial & Rhythm" class="cut-filter-btn calm-transition px-3.5 py-1.5 rounded-full text-[12.5px] font-medium card-light text-[var(--ink-light)] hover:border-black/25 cursor-pointer">
+              Commercial &amp; Rhythm
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[var(--ink-light-muted)]">
+          <span id="cutsCountMeta" class="font-mono tabular-nums">06 CUTS AVAILABLE</span>
+          <span>Click any cut to inspect in Cinema Lightbox · <button id="inlineCutLabTrigger" type="button" class="font-medium text-[#0066cc] hover:underline cursor-pointer">Load a local clip</button></span>
+        </div>
+
+        <!-- Cuts Grid -->
+        <div id="cutsArchiveGrid" class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+          <!-- Rendered by JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. EDITORIAL CRAFT & PACING BREAKDOWN ("RAW VS. PACED CUT")
+         ===================================================================== -->
+    <section id="pacing" class="surface-dark-alt py-20 sm:py-28 px-4 sm:px-6">
+      <div class="max-w-[1220px] mx-auto">
+        <div class="max-w-[760px]">
+          <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-dark-muted)]">
+            Pacing &amp; Craft · Raw Assembly vs. Paced Cut
+          </p>
+          <h2 class="section-title mt-2.5 text-[32px] sm:text-[46px] font-semibold leading-[1.06] text-[var(--ink-dark)]">
+            How cut timing shapes attention.
+          </h2>
+          <p class="mt-4 text-[16px] sm:text-[18px] leading-[1.52] text-[var(--ink-dark-muted)]">
+            Scrub or switch between a raw unpaced assembly and a Rabin paced cut to examine hook arrival, L/J audio bridges, and beat-locked transitions.
+          </p>
+        </div>
+
+        <div class="mt-10 rounded-[20px] card-dark overflow-hidden">
+          <!-- Pacing Comparator Header -->
+          <div class="px-4 sm:px-6 py-4 border-b hairline-dark bg-[var(--bg-dark)] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2" role="group" aria-label="Switch between Raw Assembly and Rabin Paced Cut">
+              <button id="modeRawAssemblyBtn" type="button" aria-pressed="false" class="calm-transition px-3.5 py-1.5 rounded-full text-[12px] font-medium border hairline-dark bg-transparent text-[var(--ink-dark-muted)] hover:text-[var(--ink-dark)] cursor-pointer">
+                Raw / Flat Assembly
+              </button>
+              <button id="modePacedCutBtn" type="button" aria-pressed="true" class="calm-transition px-3.5 py-1.5 rounded-full text-[12px] font-medium bg-[#0066cc] text-white cursor-pointer">
+                Rabin Paced Cut
+              </button>
+            </div>
+
+            <div class="flex items-center gap-4 font-mono text-[11px] text-[var(--ink-dark-muted)] tabular-nums">
+              <span id="pacingRetentionMetric" class="text-[var(--ink-dark)]">HOLD @ 00:30: 78%</span>
+              <span id="pacingScrubTc">00:00:12:00</span>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-6">
+            <!-- Canvas: Timeline Clips + Viewer Attention Curve -->
+            <div class="w-full h-[250px] sm:h-[280px] rounded-[14px] bg-[#050507] border hairline-dark overflow-hidden">
+              <canvas id="pacingComparatorCanvas" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- Interactive Scrub Slider -->
+            <div class="mt-4 flex items-center gap-3">
+              <span class="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--ink-dark-muted)] shrink-0">Scrub Timeline</span>
+              <input id="pacingScrubSlider" type="range" min="0" max="1000" value="340" aria-label="Scrub pacing comparison timeline" class="flex-1 accent-[#0071e3] cursor-pointer h-1.5 bg-white/15 rounded-full" />
+              <button id="pacingAutoToggleBtn" type="button" class="calm-transition font-mono text-[11px] px-3 py-1 rounded-full border hairline-dark bg-white/[0.04] hover:bg-white/[0.1] text-[var(--ink-dark)] shrink-0 cursor-pointer">
+                <span id="pacingAutoLabel">Pause Sweep</span>
+              </button>
+            </div>
+
+            <!-- 3 Editorial Pillars -->
+            <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <button type="button" data-pillar="0" class="pacing-pillar-btn calm-transition lift-card text-left rounded-[14px] p-4 bg-[var(--input-dark)] border border-[#0071e3]/70 cursor-pointer">
+                <div class="flex items-center justify-between font-mono text-[11px] text-[#0071e3] tabular-nums">
+                  <span>01 · HOOK TIMING</span>
+                  <span>00:00:04:00</span>
+                </div>
+                <p class="mt-1.5 text-[13.5px] font-medium text-[var(--ink-dark)]">Immediate Premise &amp; First Frame</p>
+                <p class="mt-1 text-[12px] leading-[1.5] text-[var(--ink-dark-muted)]">Trims slow throat-clearing and lands on a concrete visual + line in the opening two seconds.</p>
+              </button>
+
+              <button type="button" data-pillar="1" class="pacing-pillar-btn calm-transition lift-card text-left rounded-[14px] p-4 bg-[var(--input-dark)] border hairline-dark hover:border-white/25 cursor-pointer">
+                <div class="flex items-center justify-between font-mono text-[11px] text-[var(--ink-dark-muted)] tabular-nums">
+                  <span>02 · J / L AUDIO CUTS</span>
+                  <span>00:00:14:12</span>
+                </div>
+                <p class="mt-1.5 text-[13.5px] font-medium text-[var(--ink-dark)]">Overlapping Dialogue &amp; Room Tone</p>
+                <p class="mt-1 text-[12px] leading-[1.5] text-[var(--ink-dark-muted)]">Brings incoming voice or bed audio in ahead of the picture cut so transitions breathe naturally.</p>
+              </button>
+
+              <button type="button" data-pillar="2" class="pacing-pillar-btn calm-transition lift-card text-left rounded-[14px] p-4 bg-[var(--input-dark)] border hairline-dark hover:border-white/25 cursor-pointer">
+                <div class="flex items-center justify-between font-mono text-[11px] text-[var(--ink-dark-muted)] tabular-nums">
+                  <span>03 · BEAT ALIGNMENT</span>
+                  <span>00:00:24:06</span>
+                </div>
+                <p class="mt-1.5 text-[13.5px] font-medium text-[var(--ink-dark)]">Transient &amp; Kinetic Lock</p>
+                <p class="mt-1 text-[12px] leading-[1.5] text-[var(--ink-dark-muted)]">Aligns cuts and motion settles with rhythm transients while holding space for key reveals.</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. CLIENT REVIEWS & REVIEW COMPOSER (Light Gallery Band)
+         ===================================================================== -->
+    <section id="reviews" class="light-zone surface-light py-20 sm:py-28 px-4 sm:px-6">
+      <div class="max-w-[1220px] mx-auto">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b hairline-light">
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-light-muted)]">
+              Client Reviews &amp; Sign-Off Notes
+            </p>
+            <h2 class="section-title mt-2.5 text-[32px] sm:text-[46px] font-semibold leading-[1.06] text-[var(--ink-light)]">
+              Trusted by producers and creators.
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="copyAllReviewsSummaryBtn" type="button" class="calm-transition px-3.5 py-2 rounded-full card-light text-[12px] font-medium text-[var(--ink-light)] hover:border-black/30 cursor-pointer">
+              Copy Review Summary
+            </button>
+            <button id="exportReviewsJsonBtn" type="button" class="calm-transition px-3.5 py-2 rounded-full card-light text-[12px] font-medium text-[var(--ink-light)] hover:border-black/30 cursor-pointer">
+              Export JSON
+            </button>
+            <button id="exportReviewsMdBtn" type="button" class="calm-transition px-3.5 py-2 rounded-full card-light text-[12px] font-medium text-[var(--ink-light)] hover:border-black/30 cursor-pointer">
+              Export Markdown
+            </button>
+          </div>
+        </div>
+
+        <!-- Existing Client Reviews Grid -->
+        <div id="clientReviewsList" class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Populated by JavaScript -->
+        </div>
+
+        <!-- Interactive Client Review Composer -->
+        <div id="reviewComposerBox" class="mt-10 rounded-[20px] card-light p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b hairline-light">
+            <div>
+              <h3 class="text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink-light)]">Leave a Client Review or Cut Note</h3>
+              <p class="text-[13px] text-[var(--ink-light-muted)] mt-0.5">
+                Select a cut, choose a cut status, and add timestamped or scene feedback. Saved automatically in this browser (<span class="font-mono text-[11.5px]">localStorage</span>).
+              </p>
+            </div>
+            <button id="resetSavedReviewsBtn" type="button" class="calm-transition text-[12px] text-[var(--ink-light-muted)] hover:text-[var(--ink-light)] underline underline-offset-4 self-start sm:self-auto cursor-pointer">
+              Restore Default Reviews
+            </button>
+          </div>
+
+          <form id="clientReviewForm" novalidate class="mt-6 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label for="reviewCutSelect" class="block text-[12px] font-medium text-[var(--ink-light)] mb-1.5">Cut Reviewed</label>
+                <select id="reviewCutSelect" class="input-light w-full px-3.5 py-2.5 rounded-[12px] text-[13px] focus:outline-none focus:border-[#0066cc]">
+                  <!-- Populated from cuts -->
+                </select>
+              </div>
+
+              <div>
+                <label for="reviewImpressionSelect" class="block text-[12px] font-medium text-[var(--ink-light)] mb-1.5">Cut Status / Impression</label>
+                <select id="reviewImpressionSelect" class="input-light w-full px-3.5 py-2.5 rounded-[12px] text-[13px] focus:outline-none focus:border-[#0066cc]">
+                  <option value="Approved as Cut">Approved as Cut</option>
+                  <option value="Minor Polish">Minor Polish</option>
+                  <option value="Tighten Pacing">Tighten Pacing</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="reviewAuthorInput" class="block text-[12px] font-medium text-[var(--ink-light)] mb-1.5">Your Name *</label>
+                <input id="reviewAuthorInput" type="text" required placeholder="Claire Bennett" class="input-light w-full px-3.5 py-2.5 rounded-[12px] text-[13px] focus:outline-none focus:border-[#0066cc]" />
+                <p id="reviewAuthorError" class="hidden mt-1 text-[12px] text-[#0066cc]"></p>
+              </div>
+
+              <div>
+                <label for="reviewRoleCompanyInput" class="block text-[12px] font-medium text-[var(--ink-light)] mb-1.5">Role &amp; Company / Channel *</label>
+                <input id="reviewRoleCompanyInput" type="text" required placeholder="Executive Producer · Northline" class="input-light w-full px-3.5 py-2.5 rounded-[12px] text-[13px] focus:outline-none focus:border-[#0066cc]" />
+                <p id="reviewRoleError" class="hidden mt-1 text-[12px] text-[#0066cc]"></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+              <div>
+                <label for="reviewTimecodeInput" class="block text-[12px] font-medium text-[var(--ink-light)] mb-1.5">Timestamp / Scene (Optional)</label>
+                <input id="reviewTimecodeInput" type="text" placeholder="00:18 / Hook or Scene 02" class="input-light w-full px-3.5 py-2.5 rounded-[12px] text-[13px] focus:outline-none focus:border-[#0066cc]" />
+              </div>
+
+              <div class="lg:col-span-3">
+                <label for="reviewNotesTextarea" class="block text-[12px] font-medium text-[var(--ink-light)] mb-1.5">Review &amp; Editorial Notes *</label>
+                <textarea id="reviewNotesTextarea" rows="2" required placeholder="Share notes on pacing, sound cues, typography restraint, or sign-off..." class="input-light w-full px-3.5 py-2.5 rounded-[12px] text-[13px] focus:outline-none focus:border-[#0066cc]"></textarea>
+                <p id="reviewNotesError" class="hidden mt-1 text-[12px] text-[#0066cc]"></p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span class="text-[12px] text-[var(--ink-light-muted)]">
+                Each added review includes a one-click Copy Note button for easy sign-off sharing.
+              </span>
+              <button type="submit" class="calm-transition px-5 py-2.5 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-[13px] font-medium cursor-pointer">
+                Publish Review to List
+              </button>
+            </div>
+          </form>
+
+          <!-- Export Output Drawer inside Review Composer -->
+          <div id="reviewExportDrawer" class="hidden mt-6 pt-5 border-t hairline-light">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="reviewExportTitle" class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-light-muted)]">Exported Reviews</span>
+              <div class="flex items-center gap-2">
+                <button id="copyExportPayloadBtn" type="button" class="calm-transition font-mono text-[11px] px-3 py-1 rounded-full input-light hover:border-black/30 cursor-pointer">
+                  Copy Payload
+                </button>
+                <button id="hideExportDrawerBtn" type="button" class="text-[11.5px] text-[var(--ink-light-muted)] hover:text-[var(--ink-light)] cursor-pointer">
+                  Hide
+                </button>
+              </div>
+            </div>
+            <pre id="reviewExportPre" class="input-light rounded-[12px] p-4 font-mono text-[11.5px] leading-[1.55] overflow-x-auto max-h-[260px]"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. PROJECT BRIEF & SCOPE BUILDER (Cinema Dark)
+         ===================================================================== -->
+    <section id="brief" class="surface-dark py-20 sm:py-28 px-4 sm:px-6">
+      <div class="max-w-[1220px] mx-auto">
+        <div class="max-w-[740px]">
+          <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--ink-dark-muted)]">
+            Project Brief &amp; Scope
+          </p>
+          <h2 class="section-title mt-2.5 text-[32px] sm:text-[46px] font-semibold leading-[1.06] text-[var(--ink-dark)]">
+            Scope a cut clearly from day one.
+          </h2>
+          <p class="mt-4 text-[16px] sm:text-[18px] leading-[1.52] text-[var(--ink-dark-muted)]">
+            Select your format, turnaround pace, and project notes to generate a structured brief ready to copy or send directly.
+          </p>
+        </div>
+
+        <div class="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 rounded-[20px] card-dark p-6 sm:p-8">
+            <form id="scopeBriefForm" novalidate class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="briefClientName" class="block text-[12px] font-medium text-[var(--ink-dark)] mb-1.5">Name *</label>
+                  <input id="briefClientName" type="text" required placeholder="Nadia Chen" class="input-dark w-full px-3.5 py-2.5 rounded-[12px] text-[13.5px] focus:outline-none focus:border-[#0071e3]" />
+                  <p id="briefNameError" class="hidden mt-1 text-[12px] text-[#4da3ff]"></p>
+                </div>
+
+                <div>
+                  <label for="briefClientContact" class="block text-[12px] font-medium text-[var(--ink-dark)] mb-1.5">Email or Reply Handle *</label>
+                  <input id="briefClientContact" type="text" required placeholder="nadia@studio.org" class="input-dark w-full px-3.5 py-2.5 rounded-[12px] text-[13.5px] focus:outline-none focus:border-[#0071e3]" />
+                  <p id="briefContactError" class="hidden mt-1 text-[12px] text-[#4da3ff]"></p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="briefFormatSelect" class="block text-[12px] font-medium text-[var(--ink-dark)] mb-1.5">Format Scope</label>
+                  <select id="briefFormatSelect" class="input-dark w-full px-3.5 py-2.5 rounded-[12px] text-[13px] focus:outline-none focus:border-[#0071e3]">
+                    <option value="Short-Form Series">Short-Form Series</option>
+                    <option value="Widescreen Edit / Breakdown">Widescreen Edit / Breakdown</option>
+                    <option value="Motion & Rhythm Polish">Motion &amp; Rhythm Polish</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="briefTurnaroundSelect" class="block text-[12px] font-medium text-[var(--ink-dark)] mb-1.5">Turnaround Pace</label>
+                  <select id="briefTurnaroundSelect" class="input-dark w-full px-3.5 py-2.5 rounded-[12px] text-[13px] focus:outline-none focus:border-[#0071e3]">
+                    <option value="48-Hour First Cut">48-Hour First Cut</option>
+                    <option value="3–5 Day Editorial Pass">3–5 Day Editorial Pass</option>
+                    <option value="Weekly Episode Cadence">Weekly Episode Cadence</option>
+                    <option value="Flexible / Discovery">Flexible / Discovery</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="briefReferenceInput" class="block text-[12px] font-medium text-[var(--ink-dark)] mb-1.5">Reference Link or Footage Note</label>
+                <input id="briefReferenceInput" type="text" placeholder="Drive/Frame link, target runtime, or pacing reference" class="input-dark w-full px-3.5 py-2.5 rounded-[12px] text-[13px] focus:outline-none focus:border-[#0071e3]" />
+              </div>
+
+              <div>
+                <label for="briefNotesInput" class="block text-[12px] font-medium text-[var(--ink-dark)] mb-1.5">Editorial Goals &amp; Deliverables *</label>
+                <textarea id="briefNotesInput" rows="3" required placeholder="Describe story arc, target aspect ratios (9:16 / 16:9), sound priorities, and delivery schedule..." class="input-dark w-full px-3.5 py-2.5 rounded-[12px] text-[13.5px] focus:outline-none focus:border-[#0071e3]"></textarea>
+                <p id="briefNotesError" class="hidden mt-1 text-[12px] text-[#4da3ff]"></p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button type="submit" class="calm-transition px-5 py-2.5 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-[13px] font-medium cursor-pointer">
+                  Generate &amp; Copy Brief
+                </button>
+                <a id="briefMailtoBtn" href="mailto:rabin@rabin-edit.example?subject=Project%20Brief%20for%20Rabin" class="calm-transition px-4 py-2.5 rounded-full border hairline-dark bg-white/[0.04] hover:bg-white/[0.09] text-[var(--ink-dark)] text-[13px] font-medium">
+                  Open Mail App
+                </a>
+                <button id="resetBriefFormBtn" type="button" class="calm-transition text-[12px] text-[var(--ink-dark-muted)] hover:text-[var(--ink-dark)] ml-auto cursor-pointer">
+                  Clear
+                </button>
+              </div>
+
+              <!-- Generated Brief Output -->
+              <div id="briefOutputPanel" class="hidden mt-4 rounded-[14px] input-dark p-4">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-dark)]">Generated Project Brief</span>
+                  <button id="copyBriefOutputBtn" type="button" class="calm-transition font-mono text-[11px] px-3 py-1 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white cursor-pointer">
+                    Copy Brief
+                  </button>
+                </div>
+                <pre id="briefOutputPre" class="mt-2.5 font-mono text-[11.5px] leading-[1.55] text-[var(--ink-dark-muted)] whitespace-pre-wrap break-words"></pre>
+              </div>
+            </form>
+          </div>
+
+          <!-- Direct Desk & Workflow Standards -->
+          <div class="lg:col-span-5 rounded-[20px] card-dark p-6 sm:p-8 space-y-6">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ink-dark-muted)]">Editorial Desk</span>
+              <span class="font-mono text-[11px] text-[#4da3ff] px-2.5 py-0.5 rounded-full bg-[#0066cc]/15 border border-[#0071e3]/35">
+                BOOKING SELECT CUTS
+              </span>
+            </div>
+
+            <div>
+              <h3 class="text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink-dark)]">Direct Collaboration</h3>
+              <p class="mt-1.5 text-[13.5px] leading-[1.55] text-[var(--ink-dark-muted)]">
+                Every brief receives a concrete cut plan, revision rhythm, and delivery spec before assembly starts.
+              </p>
+            </div>
+
+            <div class="space-y-3 pt-4 border-t hairline-dark">
+              <div class="flex items-center justify-between gap-3 p-3 rounded-[12px] input-dark">
+                <div class="min-w-0">
+                  <span class="block font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--ink-dark-muted)]">Direct Email</span>
+                  <span id="deskEmailVal" class="font-mono text-[12.5px] text-[var(--ink-dark)] truncate block">rabin@rabin-edit.example</span>
+                </div>
+                <button type="button" data-copy-target="deskEmailVal" class="desk-copy-btn calm-transition px-3 py-1 rounded-full border hairline-dark bg-white/[0.05] hover:bg-white/[0.12] text-[11px] font-medium shrink-0 cursor-pointer">
+                  Copy
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 p-3 rounded-[12px] input-dark">
+                <div class="min-w-0">
+                  <span class="block font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--ink-dark-muted)]">Studio Timezone</span>
+                  <span id="deskTzVal" class="font-mono text-[12.5px] text-[var(--ink-dark)] truncate block">Asia/Kathmandu (UTC+5:45)</span>
+                </div>
+                <button type="button" data-copy-target="deskTzVal" class="desk-copy-btn calm-transition px-3 py-1 rounded-full border hairline-dark bg-white/[0.05] hover:bg-white/[0.12] text-[11px] font-medium shrink-0 cursor-pointer">
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t hairline-dark text-[12px] text-[var(--ink-dark-muted)] space-y-1.5">
+              <p class="font-mono text-[10.5px] uppercase tracking-[0.1em] text-[var(--ink-dark)]">Deliverable Craft</p>
+              <p>· Clean 24 / 30 / 60 fps exports with safe title &amp; action margins</p>
+              <p>· Balanced dialogue clarity, room tone, and transient stems</p>
+              <p>· Versioned cut notes ready for producer or client sign-off</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="surface-dark-alt py-9 px-4 sm:px-6 text-[12px] text-[var(--ink-dark-muted)]">
+    <div class="max-w-[1220px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-semibold text-[var(--ink-dark)]">RABIN</span>
+        <span>· Editorial Cutting &amp; Motion</span>
+        <span class="font-mono text-[11px]">· Client Viewing Comfort Enabled</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-6">
+        <a href="#cuts" class="hover:text-[var(--ink-dark)] calm-transition">Selected Cuts</a>
+        <a href="#pacing" class="hover:text-[var(--ink-dark)] calm-transition">Pacing &amp; Craft</a>
+        <a href="#reviews" class="hover:text-[var(--ink-dark)] calm-transition">Client Reviews</a>
+        <a href="#brief" class="hover:text-[var(--ink-dark)] calm-transition">Brief</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       7. LOCAL CUT LAB DRAWER (Load Local Video, Assign Spec, Export/Import)
+       ===================================================================== -->
+  <div id="localCutLabDrawer" class="fixed inset-0 z-[95] hidden justify-end glass-overlay" role="dialog" aria-modal="true" aria-labelledby="cutLabHeading">
+    <div class="w-full max-w-[460px] card-dark text-[var(--ink-dark)] border-l hairline-dark h-full overflow-y-auto p-6 flex flex-col justify-between gap-6">
+      <div>
+        <div class="flex items-center justify-between gap-4 pb-4 border-b hairline-dark">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--ink-dark-muted)]">Local Screening &amp; Session State</p>
+            <h2 id="cutLabHeading" class="mt-0.5 text-[18px] font-semibold tracking-[-0.02em]">Local Cut Lab</h2>
+          </div>
+          <button id="closeCutLabBtn" type="button" aria-label="Close Local Cut Lab" class="w-8 h-8 rounded-full border hairline-dark bg-white/[0.05] hover:bg-white/[0.12] flex items-center justify-center text-[18px] leading-none cursor-pointer">
+            &times;
+          </button>
+        </div>
+
+        <form id="cutLabAddForm" class="mt-5 space-y-4">
+          <div id="cutLabDropzone" tabindex="0" role="button" aria-label="Drop or select a local MP4, WebM, or MOV file" class="rounded-[16px] input-dark border-dashed hover:border-[#0071e3] p-5 text-center cursor-pointer calm-transition">
+            <input id="cutLabFileInput" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" class="hidden" />
+            <p id="cutLabFileLabel" class="text-[13px] font-medium text-[var(--ink-dark)]">Drop .mp4, .webm, or .mov — or click to select</p>
+            <p id="cutLabFileSpec" class="mt-1 font-mono text-[11px] text-[var(--ink-dark-muted)] tabular-nums">
+              Reads resolution, aspect ratio &amp; runtime in browser
+            </p>
+          </div>
+
+          <div>
+            <label for="cutLabTitleInput" class="block text-[12px] font-medium mb-1">Cut Title *</label>
+            <input id="cutLabTitleInput" type="text" required placeholder="e.g., Commercial Cut v3 — Rhythm Pass" class="input-dark w-full px-3.5 py-2 rounded-[12px] text-[13px] focus:outline-none focus:border-[#0071e3]" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="cutLabCategorySelect" class="block text-[12px] font-medium mb-1">Category</label>
+              <select id="cutLabCategorySelect" class="input-dark w-full px-3.5 py-2 rounded-[12px] text-[13px] focus:outline-none focus:border-[#0071e3]">
+                <option value="Short-Form (9:16)">Short-Form (9:16)</option>
+                <option value="Widescreen (16:9)">Widescreen (16:9)</option>
+                <option value="Scene Breakdown">Scene Breakdown</option>
+                <option value="Commercial & Rhythm">Commercial &amp; Rhythm</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="cutLabAspectSelect" class="block text-[12px] font-medium mb-1">Framing Aspect</label>
+              <select id="cutLabAspectSelect" class="input-dark w-full px-3.5 py-2 rounded-[12px] text-[13px] focus:outline-none focus:border-[#0071e3]">
+                <option value="9:16">9:16 Vertical</option>
+                <option value="16:9">16:9 Widescreen</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="cutLabNotesInput" class="block text-[12px] font-medium mb-1">Cut &amp; Framing Notes</label>
+            <textarea id="cutLabNotesInput" rows="2" placeholder="Pacing intent, sound cues, or client review focus..." class="input-dark w-full px-3.5 py-2 rounded-[12px] text-[13px] focus:outline-none focus:border-[#0071e3]"></textarea>
+          </div>
+
+          <button type="submit" class="calm-transition w-full py-2.5 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-[13px] font-medium cursor-pointer">
+            Add Clip to Archive &amp; Lightbox
+          </button>
+        </form>
+
+        <!-- Session State Export / Import -->
+        <div class="mt-6 pt-5 border-t hairline-dark space-y-3">
+          <p class="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--ink-dark-muted)]">Session State (Reviews &amp; Local Cut Specs)</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="labExportStateBtn" type="button" class="calm-transition px-3 py-1.5 rounded-full border hairline-dark bg-white/[0.05] hover:bg-white/[0.11] text-[11.5px] font-medium cursor-pointer">
+              Export Session JSON
+            </button>
+            <button id="labImportStateBtn" type="button" class="calm-transition px-3 py-1.5 rounded-full border hairline-dark bg-white/[0.05] hover:bg-white/[0.11] text-[11.5px] font-medium cursor-pointer">
+              Import Session JSON
+            </button>
+          </div>
+          <textarea id="labStateJsonArea" rows="3" placeholder="Paste or inspect session JSON here..." class="input-dark w-full p-3 rounded-[12px] font-mono text-[11px] focus:outline-none focus:border-[#0071e3]"></textarea>
+        </div>
+      </div>
+
+      <p class="text-[11.5px] leading-[1.55] text-[var(--ink-dark-muted)] pt-3 border-t hairline-dark">
+        Local video files play directly from browser memory (<span class="font-mono text-[var(--ink-dark)]">URL.createObjectURL</span>) during this session; client reviews persist in <span class="font-mono text-[var(--ink-dark)]">localStorage</span>.
+      </p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       8. CINEMA LIGHTBOX MODAL (Aspect Framing, -1f/+1f Nudge, Review Jump)
+       ===================================================================== -->
+  <div id="cinemaLightbox" class="fixed inset-0 z-[105] hidden items-center justify-center p-3 sm:p-6 glass-overlay" role="dialog" aria-modal="true" aria-labelledby="lightboxCutTitle">
+    <div class="w-full max-w-[1000px] rounded-[20px] card-dark text-[var(--ink-dark)] overflow-hidden flex flex-col max-h-[93vh]">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b hairline-dark bg-[var(--bg-dark-alt)] flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="lightboxCutCategory" class="font-mono text-[10.5px] px-2.5 py-0.5 rounded-full bg-[#0066cc]/20 text-[#4da3ff] border border-[#0071e3]/30 shrink-0"></span>
+          <h3 id="lightboxCutTitle" class="text-[15px] sm:text-[16px] font-semibold tracking-[-0.02em] truncate"></h3>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="lightboxPrevBtn" type="button" aria-label="Previous cut" class="w-8 h-8 rounded-full border hairline-dark bg-white/[0.05] hover:bg-white/[0.12] flex items-center justify-center text-[14px] cursor-pointer">
+            &larr;
+          </button>
+          <button id="lightboxNextBtn" type="button" aria-label="Next cut" class="w-8 h-8 rounded-full border hairline-dark bg-white/[0.05] hover:bg-white/[0.12] flex items-center justify-center text-[14px] cursor-pointer">
+            &rarr;
+          </button>
+          <button id="lightboxCloseBtn" type="button" aria-label="Close Cinema Lightbox" class="w-8 h-8 rounded-full border hairline-dark bg-white/[0.08] hover:bg-white/[0.16] flex items-center justify-center text-[18px] leading-none cursor-pointer">
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <!-- Aspect-Accurate Stage (9:16 Vertical Frame or 16:9 Cinema Frame) -->
+      <div id="lightboxStageOuter" class="relative flex-1 bg-[#000000] flex items-center justify-center min-h-[280px] sm:min-h-[420px] overflow-hidden p-4">
+        <div id="lightboxAspectBox" class="relative flex items-center justify-center rounded-[12px] overflow-hidden border hairline-dark bg-[#050507] aspect-video w-full max-w-[780px]">
+          <video id="lightboxVideoEl" class="hidden w-full h-full object-contain" playsinline preload="metadata"></video>
+          <canvas id="lightboxCanvasEl" class="hidden w-full h-full block"></canvas>
+        </div>
+
+        <div id="lightboxFallbackBox" class="hidden max-w-[440px] mx-auto p-6 text-center space-y-2">
+          <p class="text-[15px] font-semibold text-[var(--ink-dark)]">Video file unavailable in this session</p>
+          <p id="lightboxFallbackText" class="text-[13px] text-[var(--ink-dark-muted)]">
+            The local file reference could not be decoded or was cleared on reload.
+          </p>
+        </div>
+      </div>
+
+      <!-- Playback, -1f / +1f Frame Nudge & Scrubber -->
+      <div class="px-5 py-3 border-t hairline-dark bg-[var(--bg-dark-alt)] flex flex-wrap items-center gap-2.5 sm:gap-3.5">
+        <button id="lightboxPlayBtn" type="button" class="calm-transition h-8 px-3.5 rounded-full bg-[#0066cc] hover:bg-[#0071e3] text-white text-[12px] font-medium shrink-0 cursor-pointer">
+          Pause
+        </button>
+
+        <button id="lightboxStepBackBtn" type="button" aria-label="Step back 1 frame" title="Step back 1 frame (-1f)" class="calm-transition h-8 px-2.5 rounded-full border hairline-dark bg-white/[0.05] hover:bg-white/[0.12] font-mono text-[11px] shrink-0 cursor-pointer">
+          -1f
+        </button>
+
+        <button id="lightboxStepFwdBtn" type="button" aria-label="Step forward 1 frame" title="Step forward 1 frame (+1f)" class="calm-transition h-8 px-2.5 rounded-full border hairline-dark bg-white/[0.05] hover:bg-white/[0.12] font-mono text-[11px] shrink-0 cursor-pointer">
+          +1f
+        </button>
+
+        <input id="lightboxScrubberInput" type="range" min="0" max="1000" value="0" aria-label="Scrub cut timeline" class="flex-1 min-w-[120px] accent-[#0071e3] cursor-pointer h-1.5 bg-white/15 rounded-full" />
+
+        <span id="lightboxTimecodeDisplay" class="font-mono text-[11px] text-[var(--ink-dark)] tabular-nums shrink-0">
+          00:00:00:00 / 00:00:24:00
+        </span>
+      </div>
+
+      <!-- Cut Notes & Direct Jump to Client Review -->
+      <div class="px-5 py-4 border-t hairline-dark bg-[var(--bg-dark)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1 min-w-0">
+          <p id="lightboxCutNotes" class="text-[13px] leading-[1.5] text-[var(--ink-dark)]"></p>
+          <p id="lightboxSpecLine" class="font-mono text-[11px] text-[var(--ink-dark-muted)] tabular-nums"></p>
+        </div>
+
+        <button id="lightboxLeaveReviewBtn" type="button" class="calm-transition px-4 py-2 rounded-full border hairline-dark bg-white/[0.06] hover:bg-[#0066cc] hover:border-[#0066cc] hover:text-white text-[12px] font-medium shrink-0 cursor-pointer">
+          Leave Review on This Cut
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        reviews: 'rabin_portfolio_client_reviews_v1',
+        comfort: 'rabin_portfolio_comfort_mode_v1',
+        motion: 'rabin_portfolio_motion_mode_v1',
+        localCuts: 'rabin_portfolio_local_cut_specs_v1'
+      };
+
+      const systemPrefersReduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      let motionMode = systemPrefersReduced ? 'reduced' : 'full';
+      let comfortMode = 'pure'; // 'pure' | 'warm'
+
+      function isReducedMotion() {
+        return motionMode === 'reduced';
+      }
+
+      /* -------------------------------------------------------------------
+         1. STATUS TOAST & UTILITIES
+         ------------------------------------------------------------------- */
+      let toastTimer = null;
+      function notifyStatus(msg, accentWarn = false) {
+        const bar = document.getElementById('liveStatusBar');
+        const txt = document.getElementById('liveStatusMessage');
+        const dot = document.getElementById('liveStatusIndicator');
+        if (!bar || !txt) return;
+
+        txt.textContent = msg;
+        if (dot) dot.style.backgroundColor = accentWarn ? '#f59e0b' : '#0071e3';
+
+        bar.classList.remove('opacity-0', 'translate-y-2');
+        bar.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          bar.classList.remove('opacity-100', 'translate-y-0');
+          bar.classList.add('opacity-0', 'translate-y-2');
+        }, 2800);
+      }
+
+      function escapeHtml(val) {
+        const span = document.createElement('span');
+        span.textContent = val == null ? '' : String(val);
+        return span.innerHTML;
+      }
+
+      function formatSmpte(seconds, fps = 24) {
+        const s = Math.max(0, Number.isFinite(seconds) ? seconds : 0);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = Math.floor(s % 60);
+        const fr = Math.floor((s % 1) * fps);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(h)}:${pad(m)}:${pad(sec)}:${pad(fr)}`;
+      }
+
+      function formatMmSs(seconds) {
+        const total = Math.max(0, Math.round(Number.isFinite(seconds) ? seconds : 0));
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function copyTextSafe(text, confirmation) {
+        if (!text) return;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text)
+              .then(() => notifyStatus(confirmation))
+              .catch(() => execCopyFallback(text, confirmation));
+          } else {
+            execCopyFallback(text, confirmation);
+          }
+        } catch (err) {
+          execCopyFallback(text, confirmation);
+        }
+      }
+
+      function execCopyFallback(text, confirmation) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          notifyStatus(confirmation);
+        } catch (err) {
+          notifyStatus('Clipboard copy unavailable in this browser.', true);
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         2. COMFORT TINT & MOTION PREFERENCES
+         ------------------------------------------------------------------- */
+      function applyComfortMode(mode, persist = true) {
+        comfortMode = mode === 'warm' ? 'warm' : 'pure';
+        document.documentElement.setAttribute('data-comfort', comfortMode);
+
+        const btn = document.getElementById('comfortTintToggleBtn');
+        const label = document.getElementById('comfortTintLabel');
+        const isWarm = comfortMode === 'warm';
+
+        if (btn) btn.setAttribute('aria-pressed', String(isWarm));
+        if (label) label.textContent = isWarm ? 'Comfort Tint: Warm' : 'Comfort Tint: Off';
+
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.comfort, comfortMode);
+          } catch (e) {
+            // Storage restricted
+          }
+        }
+      }
+
+      function applyMotionMode(mode, persist = true) {
+        motionMode = mode === 'reduced' ? 'reduced' : 'full';
+        document.documentElement.setAttribute('data-motion', motionMode);
+
+        const btn = document.getElementById('motionPrefToggleBtn');
+        const label = document.getElementById('motionPrefLabel');
+        const isFull = motionMode === 'full';
+
+        if (btn) btn.setAttribute('aria-pressed', String(isFull));
+        if (label) label.textContent = isFull ? 'Motion: On' : 'Motion: Calm';
+
+        if (!isFull) {
+          heroStudyPlaying = false;
+          pacingSweepActive = false;
+          lightboxPlaying = false;
+          syncTransportButtons();
+        }
+
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.motion, motionMode);
+          } catch (e) {
+            // Storage restricted
+          }
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         3. EXPLICIT WEB AUDIO PULSE (ONLY WHEN USER ENABLES IT)
+         ------------------------------------------------------------------- */
+      let audioContext = null;
+      let audioPulseActive = false;
+      let lastTriggeredBeat = -1;
+
+      function unlockAudioContext() {
+        try {
+          if (!audioContext) {
+            const AudioCtor = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtor) return null;
+            audioContext = new AudioCtor();
+          }
+          if (audioContext.state === 'suspended') {
+            audioContext.resume().catch(() => {});
+          }
+          return audioContext;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function playSubtleBeatPulse(beatIndex) {
+        if (!audioPulseActive || isReducedMotion()) return;
+        try {
+          const ctx = unlockAudioContext();
+          if (!ctx || ctx.state !== 'running') return;
+
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          const isDownbeat = beatIndex % 4 === 0;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(isDownbeat ? 86 : 62, t);
+          osc.frequency.exponentialRampToValueAtTime(36, t + 0.11);
+
+          gain.gain.setValueAtTime(isDownbeat ? 0.04 : 0.022, t);
+          gain.gain.exponentialRampToValueAtTime(0.0005, t + 0.12);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.13);
+        } catch (err) {
+          // Graceful no-op
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         4. SELECTED CUTS DATA & LOCAL SESSION CLIPS
+         ------------------------------------------------------------------- */
+      const defaultCuts = [
+        {
+          id: 'cut-monsoon-916',
+          title: 'Rain on Glass — Hard-Cut Cadence',
+          category: 'Short-Form (9:16)',
+          aspect: '9:16',
+          fps: 30,
+          fpsLabel: '30 FPS',
+          runtimeSec: 24,
+          runtimeLabel: '00:24',
+          deliverable: '9:16 H.264 · 1080×1920',
+          notes: 'Opens on an immediate visual hook with crisp hard cuts synced to rain transients and a single breath hold before the end title.',
+          studyType: 'cadence'
+        },
+        {
+          id: 'cut-dialogue-bridge-169',
+          title: 'The Quiet Room — J-Cut Dialogue Bridge',
+          category: 'Widescreen (16:9)',
+          aspect: '16:9',
+          fps: 24,
+          fpsLabel: '24 FPS',
+          runtimeSec: 72,
+          runtimeLabel: '01:12',
+          deliverable: '16:9 ProRes Proxy · 1920×1080',
+          notes: 'Introduces incoming voice and room tone nine frames ahead of the cut so emotional shifts land smoothly.',
+          studyType: 'matchcut'
+        },
+        {
+          id: 'cut-scene-breakdown-169',
+          title: 'Tension & Release — Scene Breakdown',
+          category: 'Scene Breakdown',
+          aspect: '16:9',
+          fps: 24,
+          fpsLabel: '24 FPS',
+          runtimeSec: 96,
+          runtimeLabel: '01:36',
+          deliverable: '16:9 Master · 2560×1440',
+          notes: 'Deconstructs how alternating wide establishing shots with tight inserts builds momentum without hurried transitions.',
+          studyType: 'optical'
+        },
+        {
+          id: 'cut-commercial-rhythm-916',
+          title: 'Tactile Hardware — Beat-Locked Cut',
+          category: 'Commercial & Rhythm',
+          aspect: '9:16',
+          fps: 60,
+          fpsLabel: '60 FPS',
+          runtimeSec: 19,
+          runtimeLabel: '00:19',
+          deliverable: '9:16 Social Master · 1080×1920',
+          notes: 'Pairs clean dial motion and subtle kinetic labels with a restrained rhythm track and zero visual clutter.',
+          studyType: 'cadence'
+        },
+        {
+          id: 'cut-matchcut-study-169',
+          title: 'Axis & Horizon — Match-Cut Study',
+          category: 'Scene Breakdown',
+          aspect: '16:9',
+          fps: 24,
+          fpsLabel: '24 FPS',
+          runtimeSec: 54,
+          runtimeLabel: '00:54',
+          deliverable: '16:9 Study Reel · 1920×1080',
+          notes: 'Connects separate locations through matched screen direction and consistent eye-line geometry.',
+          studyType: 'matchcut'
+        },
+        {
+          id: 'cut-kinetic-pacing-916',
+          title: 'Damped Motion — Kinetic Pacing Cut',
+          category: 'Commercial & Rhythm',
+          aspect: '9:16',
+          fps: 60,
+          fpsLabel: '60 FPS',
+          runtimeSec: 21,
+          runtimeLabel: '00:21',
+          deliverable: '9:16 Vertical · 1080×1920',
+          notes: 'Uses damped ease-out curves and measured hold durations so key lines stay effortless to read.',
+          studyType: 'optical'
+        }
+      ];
+
+      let sessionClips = [];
+      let selectedCategory = 'All';
+
+      function getAllCuts() {
+        return [...sessionClips, ...defaultCuts];
+      }
+
+      /* -------------------------------------------------------------------
+         5. 60FPS HTML5 CANVAS RENDERERS (RHYTHM & PACING)
+         ------------------------------------------------------------------- */
+      function prepareCanvas(canvas) {
+        if (!canvas) return null;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) return null;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(rect.width * dpr);
+        const h = Math.round(rect.height * dpr);
+
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, width: rect.width, height: rect.height };
+      }
+
+      function drawCadenceStudy(ctx, width, height, elapsed, studyType = 'cadence', compact = false) {
+        ctx.fillStyle = '#050507';
+        ctx.fillRect(0, 0, width, height);
+
+        const padX = width * (compact ? 0.08 : 0.06);
+        const padY = height * (compact ? 0.13 : 0.13);
+        const innerW = Math.max(10, width - padX * 2);
+        const innerH = Math.max(10, height - padY * 2);
+
+        // Subtle outer editorial frame
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(padX, padY, innerW, innerH);
+
+        if (studyType === 'cadence') {
+          const rows = compact ? 3 : 4;
+          const gap = compact ? 7 : 11;
+          const rowH = Math.max(8, (innerH - gap * (rows - 1)) / rows);
+          const progress = (elapsed * 0.16) % 1;
+
+          for (let r = 0; r < rows; r++) {
+            const y = padY + r * (rowH + gap);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.025)';
+            ctx.fillRect(padX, y, innerW, rowH);
+
+            const segCount = compact ? 4 : 6;
+            let cursorX = 0;
+            for (let s = 0; s < segCount; s++) {
+              const weight = 0.65 + 0.6 * Math.abs(Math.sin(r * 1.7 + s * 1.25));
+              const segW = Math.min(innerW - cursorX, Math.max(14, (innerW / segCount) * weight * 0.92));
+              const headX = padX + progress * innerW;
+              const isCurrent = headX >= padX + cursorX && headX <= padX + cursorX + segW;
+
+              ctx.fillStyle = isCurrent ? 'rgba(0, 113, 227, 0.28)' : 'rgba(245, 245, 247, 0.07)';
+              ctx.fillRect(padX + cursorX + 2, y + 3, Math.max(4, segW - 4), Math.max(4, rowH - 6));
+
+              ctx.strokeStyle = isCurrent ? '#0071e3' : 'rgba(245, 245, 247, 0.16)';
+              ctx.strokeRect(padX + cursorX + 2, y + 3, Math.max(4, segW - 4), Math.max(4, rowH - 6));
+
+              cursorX += segW + 3;
+              if (cursorX >= innerW) break;
+            }
+          }
+
+          // Playhead line
+          const lineX = padX + progress * innerW;
+          ctx.strokeStyle = '#f5f5f7';
+          ctx.lineWidth = compact ? 1.5 : 2;
+          ctx.beginPath();
+          ctx.moveTo(lineX, padY - 5);
+          ctx.lineTo(lineX, padY + innerH + 5);
+          ctx.stroke();
+        } else if (studyType === 'matchcut') {
+          // Matched axis & horizon line across alternating cuts
+          const horizonY = padY + innerH * 0.52;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(padX, horizonY);
+          ctx.lineTo(padX + innerW, horizonY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const cycle = (elapsed * 0.35) % 1;
+          const panels = compact ? 2 : 3;
+          const gap = compact ? 10 : 16;
+          const pw = Math.max(24, (innerW - gap * (panels - 1)) / panels);
+
+          for (let p = 0; p < panels; p++) {
+            const x = padX + p * (pw + gap);
+            const isActive = Math.floor(cycle * panels) === p;
+            ctx.fillStyle = isActive ? 'rgba(245, 245, 247, 0.06)' : 'rgba(245, 245, 247, 0.02)';
+            ctx.fillRect(x, padY + 8, pw, innerH - 16);
+            ctx.strokeStyle = isActive ? 'rgba(0, 113, 227, 0.75)' : 'rgba(255, 255, 255, 0.12)';
+            ctx.strokeRect(x, padY + 8, pw, innerH - 16);
+
+            // Matched subject anchor
+            const cx = x + pw * 0.5;
+            const radius = Math.min(pw, innerH) * (compact ? 0.14 : 0.16);
+            ctx.strokeStyle = isActive ? '#f5f5f7' : 'rgba(245, 245, 247, 0.35)';
+            ctx.lineWidth = isActive ? 1.8 : 1.2;
+            ctx.beginPath();
+            ctx.arc(cx, horizonY, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = isActive ? '#0071e3' : 'rgba(245, 245, 247, 0.45)';
+            ctx.beginPath();
+            ctx.arc(cx, horizonY, compact ? 2.5 : 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // Optical flow velocity & damped ease-out curve
+          const p0x = padX;
+          const p0y = padY + innerH;
+          const p3x = padX + innerW;
+          const p3y = padY;
+          const p1x = padX + innerW * 0.18;
+          const p1y = padY;
+          const p2x = padX + innerW * 0.36;
+          const p2y = padY + innerH;
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+          ctx.beginPath();
+          ctx.moveTo(p0x, p0y);
+          ctx.lineTo(p3x, p3y);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#f5f5f7';
+          ctx.lineWidth = compact ? 1.75 : 2.25;
+          ctx.beginPath();
+          ctx.moveTo(p0x, p0y);
+          ctx.bezierCurveTo(p1x, p1y, p2x, p2y, p3x, p3y);
+          ctx.stroke();
+
+          const t = (elapsed * 0.38) % 1;
+          const inv = 1 - t;
+          const x = inv * inv * inv * p0x + 3 * inv * inv * t * p1x + 3 * inv * t * t * p2x + t * t * t * p3x;
+          const y = inv * inv * inv * p0y + 3 * inv * inv * t * p1y + 3 * inv * t * t * p2y + t * t * t * p3y;
+
+          ctx.fillStyle = '#0071e3';
+          ctx.beginPath();
+          ctx.arc(x, y, compact ? 4 : 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         6. HERO SHOWREEL MONITOR (STUDY + LOCAL FILE SUPPORT)
+         ------------------------------------------------------------------- */
+      const studyDescriptions = {
+        cadence: 'Hard Cut on Transient · Match-Cut Axis · Optical Flow Cadence',
+        matchcut: 'Horizon & Eye-Line Match Across Alternating Framing',
+        optical: 'Damped Ease-Out & Frame-to-Frame Velocity Settlement'
+      };
+
+      let heroStudyType = 'cadence';
+      let heroStudyPlaying = !isReducedMotion();
+      let heroStudyInView = true;
+      let heroStudySec = 0;
+      let heroLocalObjectUrl = null;
+      let heroUsingLocalVideo = false;
+
+      function setHeroStudyType(type) {
+        heroStudyType = studyDescriptions[type] ? type : 'cadence';
+        const sub = document.getElementById('heroStudySubline');
+        if (sub) sub.textContent = studyDescriptions[heroStudyType];
+
+        document.querySelectorAll('.hero-study-tab').forEach((btn) => {
+          const active = btn.getAttribute('data-study') === heroStudyType;
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = active
+            ? 'hero-study-tab calm-transition px-3 py-1 rounded-full text-[11px] font-medium bg-[#0066cc] text-white cursor-pointer'
+            : 'hero-study-tab calm-transition px-3 py-1 rounded-full text-[11px] font-medium text-[var(--ink-dark-muted)] hover:text-[var(--ink-dark)] cursor-pointer';
+        });
+      }
+
+      function loadFileIntoHeroMonitor(file) {
+        if (!file) return;
+        const valid = file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name);
+        if (!valid) {
+          notifyStatus('Please select an .mp4, .webm, or .mov file.', true);
+          return;
+        }
+
+        if (heroLocalObjectUrl) {
+          try {
+            URL.revokeObjectURL(heroLocalObjectUrl);
+          } catch (e) {
+            // Safe cleanup
+          }
+        }
+
+        heroLocalObjectUrl = URL.createObjectURL(file);
+        heroUsingLocalVideo = true;
+
+        const canvas = document.getElementById('heroCadenceCanvas');
+        const video = document.getElementById('heroLocalVideo');
+        const badge = document.getElementById('heroSourceBadge');
+        const sub = document.getElementById('heroStudySubline');
+        const modeGroup = document.getElementById('heroStudyModeGroup');
+        const restoreBtn = document.getElementById('heroRestoreStudyBtn');
+
+        canvas.classList.add('hidden');
+        video.classList.remove('hidden');
+        modeGroup.classList.add('hidden');
+        restoreBtn.classList.remove('hidden');
+
+        if (badge) badge.textContent = 'LOCAL CLIENT MONITOR';
+        if (sub) sub.textContent = file.name;
+
+        video.onerror = () => {
+          notifyStatus('Could not decode this local video file in the browser.', true);
+          restoreHeroStudyMode();
+        };
+
+        video.src = heroLocalObjectUrl;
+        if (!isReducedMotion()) {
+          video.play().catch(() => {});
+        }
+        syncTransportButtons();
+        notifyStatus(`Loaded "${file.name}" into Hero Monitor.`);
+      }
+
+      function restoreHeroStudyMode() {
+        const video = document.getElementById('heroLocalVideo');
+        const canvas = document.getElementById('heroCadenceCanvas');
+        const badge = document.getElementById('heroSourceBadge');
+        const sub = document.getElementById('heroStudySubline');
+        const modeGroup = document.getElementById('heroStudyModeGroup');
+        const restoreBtn = document.getElementById('heroRestoreStudyBtn');
+
+        video.pause();
+        video.removeAttribute('src');
+        video.classList.add('hidden');
+        canvas.classList.remove('hidden');
+        modeGroup.classList.remove('hidden');
+        restoreBtn.classList.add('hidden');
+
+        if (heroLocalObjectUrl) {
+          try {
+            URL.revokeObjectURL(heroLocalObjectUrl);
+          } catch (e) {
+            // Safe cleanup
+          }
+          heroLocalObjectUrl = null;
+        }
+
+        heroUsingLocalVideo = false;
+        if (badge) badge.textContent = 'Rhythm Study · 24.00 FPS';
+        if (sub) sub.textContent = studyDescriptions[heroStudyType];
+        syncTransportButtons();
+      }
+
+      function syncTransportButtons() {
+        const label = document.getElementById('heroTransportLabel');
+        if (!label) return;
+        if (heroUsingLocalVideo) {
+          const vid = document.getElementById('heroLocalVideo');
+          label.textContent = vid && !vid.paused ? 'Pause' : 'Play';
+        } else {
+          label.textContent = heroStudyPlaying ? 'Pause' : 'Play';
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         7. SELECTED CUTS ARCHIVE RENDERING & INTERSECTION OBSERVER
+         ------------------------------------------------------------------- */
+      const activeCardCanvases = new Map();
+      let cutsIntersectionObserver = null;
+
+      function initCutsObserver() {
+        if (cutsIntersectionObserver) cutsIntersectionObserver.disconnect();
+        if (!('IntersectionObserver' in window)) return;
+
+        cutsIntersectionObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              const id = entry.target.getAttribute('data-observe-cut');
+              if (!id) return;
+              if (entry.isIntersecting) {
+                const cut = getAllCuts().find((c) => c.id === id);
+                if (cut && !cut.videoUrl) {
+                  activeCardCanvases.set(id, { canvas: entry.target, cut });
+                }
+              } else {
+                activeCardCanvases.delete(id);
+              }
+            });
+          },
+          { rootMargin: '120px' }
+        );
+      }
+
+      function renderCutsArchive() {
+        const grid = document.getElementById('cutsArchiveGrid');
+        const countMeta = document.getElementById('cutsCountMeta');
+        if (!grid) return;
+
+        activeCardCanvases.clear();
+        initCutsObserver();
+
+        const all = getAllCuts();
+        const filtered = selectedCategory === 'All'
+          ? all
+          : all.filter((c) => c.category === selectedCategory);
+
+        if (countMeta) {
+          countMeta.textContent = `${String(filtered.length).padStart(2, '0')} ${filtered.length === 1 ? 'CUT AVAILABLE' : 'CUTS AVAILABLE'}`;
+        }
+
+        grid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'col-span-full rounded-[20px] card-light p-10 text-center';
+          empty.innerHTML = `<p class="text-[15px] font-medium">No cuts in "${escapeHtml(selectedCategory)}" yet.</p>`;
+          grid.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((cut) => {
+          const card = document.createElement('article');
+          card.className = 'card-light lift-card calm-transition rounded-[20px] overflow-hidden flex flex-col';
+
+          // Preview Stage with explicit 9:16 or 16:9 aspect framing
+          const stageWrap = document.createElement('div');
+          stageWrap.className = 'bg-[#08080a] p-4 flex items-center justify-center border-b hairline-light';
+
+          const aspectBoxClass = cut.aspect === '9:16'
+            ? 'aspect-[9/16] w-full max-w-[220px] max-h-[390px] mx-auto'
+            : 'aspect-video w-full';
+
+          const frame = document.createElement('div');
+          frame.className = `relative ${aspectBoxClass} rounded-[12px] overflow-hidden bg-[#000000] border hairline-dark cursor-pointer`;
+          frame.setAttribute('role', 'button');
+          frame.setAttribute('tabindex', '0');
+          frame.setAttribute('aria-label', `Open ${cut.title} in Cinema Lightbox`);
+
+          if (cut.videoUrl) {
+            const vid = document.createElement('video');
+            vid.src = cut.videoUrl;
+            vid.muted = true;
+            vid.loop = true;
+            vid.playsInline = true;
+            vid.preload = 'metadata';
+            vid.className = 'w-full h-full object-cover';
+            vid.addEventListener('error', () => {
+              cut.decodeError = true;
+            });
+
+            const startHover = () => {
+              if (!isReducedMotion() && !cut.decodeError) vid.play().catch(() => {});
+            };
+            const stopHover = () => vid.pause();
+
+            frame.addEventListener('pointerenter', startHover);
+            frame.addEventListener('pointerleave', stopHover);
+            frame.addEventListener('focus', startHover);
+            frame.addEventListener('blur', stopHover);
+            frame.appendChild(vid);
+          } else {
+            const canvas = document.createElement('canvas');
+            canvas.className = 'w-full h-full block';
+            canvas.setAttribute('data-observe-cut', cut.id);
+            frame.appendChild(canvas);
+
+            const ready = prepareCanvas(canvas);
+            if (ready) {
+              drawCadenceStudy(ready.ctx, ready.width, ready.height, 0.9, cut.studyType, true);
+            }
+            if (cutsIntersectionObserver) cutsIntersectionObserver.observe(canvas);
+            else activeCardCanvases.set(cut.id, { canvas, cut });
+          }
+
+          const topBadge = document.createElement('span');
+          topBadge.className = 'absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/75 text-[#f5f5f7] font-mono text-[10px] border hairline-dark';
+          topBadge.textContent = cut.category;
+          frame.appendChild(topBadge);
+
+          const botBadge = document.createElement('span');
+          botBadge.className = 'absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/75 text-[#f5f5f7] font-mono text-[10px] tabular-nums border hairline-dark';
+          botBadge.textContent = `${cut.aspect} · ${cut.runtimeLabel}`;
+          frame.appendChild(botBadge);
+
+          const openLightbox = () => openCinemaLightbox(cut.id);
+          frame.addEventListener('click', openLightbox);
+          frame.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openLightbox();
+            }
+          });
+
+          stageWrap.appendChild(frame);
+          card.appendChild(stageWrap);
+
+          const info = document.createElement('div');
+          info.className = 'p-5 flex-1 flex flex-col justify-between gap-4';
+          info.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--ink-light-muted)] tabular-nums">
+                <span>${escapeHtml(cut.fpsLabel)}</span>
+                <span>${escapeHtml(cut.deliverable)}</span>
+              </div>
+              <h3 class="mt-2 text-[17px] font-semibold leading-[1.28] tracking-[-0.02em] text-[var(--ink-light)]">
+                ${escapeHtml(cut.title)}
+              </h3>
+              <p class="mt-2 text-[13px] leading-[1.52] text-[var(--ink-light-muted)]">
+                ${escapeHtml(cut.notes)}
+              </p>
+            </div>
+          `;
+
+          const footerRow = document.createElement('div');
+          footerRow.className = 'pt-3 border-t hairline-light flex items-center justify-between gap-2';
+
+          const inspectBtn = document.createElement('button');
+          inspectBtn.type = 'button';
+          inspectBtn.className = 'calm-transition text-[13px] font-medium text-[#0066cc] hover:underline cursor-pointer';
+          inspectBtn.textContent = 'Open in Cinema Lightbox';
+          inspectBtn.addEventListener('click', openLightbox);
+          footerRow.appendChild(inspectBtn);
+
+          if (cut.isLocalClip) {
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'calm-transition text-[12px] text-[var(--ink-light-muted)] hover:text-[var(--ink-light)] cursor-pointer';
+            removeBtn.textContent = 'Remove';
+            removeBtn.addEventListener('click', () => removeLocalClip(cut.id));
+            footerRow.appendChild(removeBtn);
+          }
+
+          info.appendChild(footerRow);
+          card.appendChild(info);
+          grid.appendChild(card);
+        });
+
+        populateReviewCutSelect();
+      }
+
+      /* -------------------------------------------------------------------
+         8. CINEMA LIGHTBOX (9:16 / 16:9 FRAMING, -1f/+1f NUDGE, REVIEW JUMP)
+         ------------------------------------------------------------------- */
+      let currentLightboxIndex = -1;
+      let lightboxPlaying = !isReducedMotion();
+      let lightboxCanvasSec = 0;
+      let lightboxDuration = 24;
+      let lightboxFps = 24;
+      let lightboxScrubbing = false;
+
+      function isLightboxOpen() {
+        const modal = document.getElementById('cinemaLightbox');
+        return modal && !modal.classList.contains('hidden');
+      }
+
+      function showLightboxError(message) {
+        const vid = document.getElementById('lightboxVideoEl');
+        const canvas = document.getElementById('lightboxCanvasEl');
+        const aspectBox = document.getElementById('lightboxAspectBox');
+        const errBox = document.getElementById('lightboxFallbackBox');
+        const errText = document.getElementById('lightboxFallbackText');
+
+        vid.pause();
+        vid.classList.add('hidden');
+        canvas.classList.add('hidden');
+        aspectBox.classList.add('hidden');
+        errBox.classList.remove('hidden');
+        if (errText && message) errText.textContent = message;
+      }
+
+      function openCinemaLightbox(cutId) {
+        const list = getAllCuts();
+        const idx = list.findIndex((c) => c.id === cutId);
+        if (idx === -1) return;
+
+        renderCutIntoLightbox(idx);
+        const modal = document.getElementById('cinemaLightbox');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function renderCutIntoLightbox(idx) {
+        const list = getAllCuts();
+        if (!list.length) return;
+        const wrapped = ((idx % list.length) + list.length) % list.length;
+        currentLightboxIndex = wrapped;
+        const cut = list[wrapped];
+
+        const vid = document.getElementById('lightboxVideoEl');
+        const canvas = document.getElementById('lightboxCanvasEl');
+        const aspectBox = document.getElementById('lightboxAspectBox');
+        const errBox = document.getElementById('lightboxFallbackBox');
+        const playBtn = document.getElementById('lightboxPlayBtn');
+        const scrubber = document.getElementById('lightboxScrubberInput');
+
+        document.getElementById('lightboxCutCategory').textContent = cut.category;
+        document.getElementById('lightboxCutTitle').textContent = cut.title;
+        document.getElementById('lightboxCutNotes').textContent = cut.notes;
+        document.getElementById('lightboxSpecLine').textContent = `${cut.aspect} · ${cut.fpsLabel} · ${cut.deliverable}`;
+
+        errBox.classList.add('hidden');
+        aspectBox.classList.remove('hidden');
+
+        // Configure 9:16 vertical phone frame vs 16:9 cinema frame
+        if (cut.aspect === '9:16') {
+          aspectBox.className = 'relative flex items-center justify-center rounded-[16px] overflow-hidden border hairline-dark bg-[#050507] aspect-[9/16] h-[54vh] max-h-[460px] w-auto';
+        } else {
+          aspectBox.className = 'relative flex items-center justify-center rounded-[12px] overflow-hidden border hairline-dark bg-[#050507] aspect-video w-full max-w-[780px]';
+        }
+
+        lightboxFps = cut.fps || 24;
+        lightboxDuration = cut.runtimeSec || 24;
+        lightboxCanvasSec = 0;
+        scrubber.value = '0';
+
+        if (cut.videoUrl) {
+          canvas.classList.add('hidden');
+          vid.classList.remove('hidden');
+
+          vid.onerror = () => {
+            cut.decodeError = true;
+            showLightboxError('This local video file is no longer available or cannot be decoded in this browser.');
+          };
+
+          vid.onloadedmetadata = () => {
+            if (Number.isFinite(vid.duration) && vid.duration > 0) {
+              lightboxDuration = vid.duration;
+            }
+          };
+
+          vid.onplay = () => {
+            lightboxPlaying = true;
+            playBtn.textContent = 'Pause';
+          };
+
+          vid.onpause = () => {
+            lightboxPlaying = false;
+            playBtn.textContent = 'Play';
+          };
+
+          vid.src = cut.videoUrl;
+          if (!isReducedMotion()) {
+            vid.play().catch(() => {
+              lightboxPlaying = false;
+              playBtn.textContent = 'Play';
+            });
+          } else {
+            vid.pause();
+            lightboxPlaying = false;
+            playBtn.textContent = 'Play';
+          }
+        } else {
+          vid.pause();
+          vid.removeAttribute('src');
+          vid.classList.add('hidden');
+          canvas.classList.remove('hidden');
+
+          lightboxPlaying = !isReducedMotion();
+          playBtn.textContent = lightboxPlaying ? 'Pause' : 'Play';
+        }
+      }
+
+      function nudgeLightboxFrame(deltaFrames) {
+        if (!document.getElementById('lightboxFallbackBox').classList.contains('hidden')) return;
+        const vid = document.getElementById('lightboxVideoEl');
+        const playBtn = document.getElementById('lightboxPlayBtn');
+        const frameDeltaSec = deltaFrames / Math.max(1, lightboxFps);
+
+        if (!vid.classList.contains('hidden')) {
+          vid.pause();
+          lightboxPlaying = false;
+          playBtn.textContent = 'Play';
+          const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : lightboxDuration;
+          vid.currentTime = Math.min(dur, Math.max(0, (vid.currentTime || 0) + frameDeltaSec));
+        } else {
+          lightboxPlaying = false;
+          playBtn.textContent = 'Play';
+          lightboxCanvasSec = (lightboxCanvasSec + frameDeltaSec + lightboxDuration) % lightboxDuration;
+        }
+      }
+
+      function toggleLightboxPlayback() {
+        if (!document.getElementById('lightboxFallbackBox').classList.contains('hidden')) return;
+        const vid = document.getElementById('lightboxVideoEl');
+        const playBtn = document.getElementById('lightboxPlayBtn');
+
+        if (!vid.classList.contains('hidden')) {
+          if (vid.paused) vid.play().catch(() => {});
+          else vid.pause();
+        } else {
+          lightboxPlaying = !lightboxPlaying;
+          playBtn.textContent = lightboxPlaying ? 'Pause' : 'Play';
+        }
+      }
+
+      function closeCinemaLightbox() {
+        const modal = document.getElementById('cinemaLightbox');
+        const vid = document.getElementById('lightboxVideoEl');
+        vid.pause();
+        vid.removeAttribute('src');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        currentLightboxIndex = -1;
+      }
+
+      /* -------------------------------------------------------------------
+         9. PACING & CRAFT COMPARATOR ("RAW ASSEMBLY VS. RABIN PACED CUT")
+         ------------------------------------------------------------------- */
+      let isRabinPacedCut = true;
+      let pacingSweepActive = !isReducedMotion();
+      let pacingProgress = 0.34;
+      let activePillarIndex = 0;
+
+      const pillarPositions = [0.14, 0.50, 0.80];
+
+      function drawPacingComparator(ctx, width, height, progress) {
+        ctx.fillStyle = '#050507';
+        ctx.fillRect(0, 0, width, height);
+
+        const padX = width * 0.05;
+        const padTop = height * 0.14;
+        const innerW = Math.max(10, width - padX * 2);
+        const totalH = Math.max(24, height - padTop - height * 0.12);
+
+        const clipBandH = totalH * 0.34;
+        const curveTop = padTop + totalH * 0.44;
+        const curveH = totalH * 0.56;
+
+        // Cut segments along timeline
+        const segments = isRabinPacedCut
+          ? [0.14, 0.11, 0.25, 0.15, 0.35]
+          : [0.2, 0.2, 0.2, 0.2, 0.2];
+
+        let xCursor = 0;
+        segments.forEach((frac, idx) => {
+          const sw = innerW * frac;
+          const sx = padX + xCursor;
+          ctx.fillStyle = idx % 2 === 0 ? 'rgba(245, 245, 247, 0.11)' : 'rgba(245, 245, 247, 0.05)';
+          ctx.fillRect(sx + 2, padTop, Math.max(4, sw - 4), clipBandH);
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+          ctx.strokeRect(sx + 2, padTop, Math.max(4, sw - 4), clipBandH);
+
+          ctx.fillStyle = '#a1a1a6';
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillText(isRabinPacedCut ? `CUT 0${idx + 1}` : `RAW 0${idx + 1}`, sx + 8, padTop + 15);
+          xCursor += sw;
+        });
+
+        // Attention / Retention Curve
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.beginPath();
+        ctx.moveTo(padX, curveTop + curveH);
+        ctx.lineTo(padX + innerW, curveTop + curveH);
+        ctx.stroke();
+
+        const steps = 60;
+        ctx.strokeStyle = isRabinPacedCut ? '#0071e3' : 'rgba(245, 245, 247, 0.42)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const px = padX + t * innerW;
+          // Paced cut holds stronger retention with beat/J-cut lifts; raw assembly decays faster
+          const retention = isRabinPacedCut
+            ? Math.min(0.96, Math.max(0.24, 0.92 - t * 0.22 + 0.05 * Math.sin(t * Math.PI * 5)))
+            : Math.min(0.88, Math.max(0.14, 0.84 - t * 0.56 + 0.02 * Math.cos(t * Math.PI * 3)));
+
+          const py = curveTop + curveH * (1 - retention);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Scrub / Playhead Marker
+        const headX = padX + progress * innerW;
+        ctx.strokeStyle = '#f5f5f7';
+        ctx.lineWidth = 1.75;
+        ctx.beginPath();
+        ctx.moveTo(headX, padTop - 6);
+        ctx.lineTo(headX, curveTop + curveH + 4);
+        ctx.stroke();
+
+        const headT = progress;
+        const headRet = isRabinPacedCut
+          ? Math.min(0.96, Math.max(0.24, 0.92 - headT * 0.22 + 0.05 * Math.sin(headT * Math.PI * 5)))
+          : Math.min(0.88, Math.max(0.14, 0.84 - headT * 0.56 + 0.02 * Math.cos(headT * Math.PI * 3)));
+        const headY = curveTop + curveH * (1 - headRet);
+
+        ctx.fillStyle = isRabinPacedCut ? '#0071e3' : '#f5f5f7';
+        ctx.beginPath();
+        ctx.arc(headX, headY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        const metricEl = document.getElementById('pacingRetentionMetric');
+        const tcEl = document.getElementById('pacingScrubTc');
+        if (metricEl) {
+          const pct = Math.round(headRet * 100);
+          metricEl.textContent = isRabinPacedCut
+            ? `PACED HOLD: ${pct}% · J/L BRIDGED`
+            : `RAW HOLD: ${pct}% · FLAT CADENCE`;
+        }
+        if (tcEl) {
+          tcEl.textContent = formatSmpte(progress * 60, 24);
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         10. CLIENT REVIEWS (PERSISTENT LOCALSTORAGE + SUMMARY & EXPORT)
+         ------------------------------------------------------------------- */
+      const seedReviews = [
+        {
+          id: 'rev-seed-1',
+          cutTitle: 'The Quiet Room — J-Cut Dialogue Bridge',
+          impression: 'Approved as Cut',
+          timecode: '00:28 / Scene Transition',
+          author: 'Hannah Lindholm',
+          roleCompany: 'Producer · Nordik Frame',
+          notes: 'Bringing the next scene’s room tone in early made the cut feel effortless. Zero drag and clean pacing from start to finish.'
+        },
+        {
+          id: 'rev-seed-2',
+          cutTitle: 'Tactile Hardware — Beat-Locked Cut',
+          impression: 'Approved as Cut',
+          timecode: '00:11 / Product Detail',
+          author: 'Devon Patel',
+          roleCompany: 'Channel Lead · Fieldline Tech',
+          notes: 'Every vertical crop held the product cleanly with plenty of breathing room. Turned around ahead of schedule.'
+        },
+        {
+          id: 'rev-seed-3',
+          cutTitle: 'Tension & Release — Scene Breakdown',
+          impression: 'Minor Polish',
+          timecode: '01:04 / Act II Shift',
+          author: 'Tomasz Kowalski',
+          roleCompany: 'Director · Monolith Shorts',
+          notes: 'Sharp editorial structure and clear visual breakdowns. Just a tiny half-second trim on the penultimate card—ready for sign-off.'
+        }
+      ];
+
+      let clientReviewsList = [];
+      let currentExportPayload = '';
+
+      function loadReviewsFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.reviews);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              clientReviewsList = parsed;
+              return;
+            }
+          }
+        } catch (err) {
+          // Fallback to seed reviews
+        }
+        clientReviewsList = [...seedReviews];
+      }
+
+      function saveReviewsToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.reviews, JSON.stringify(clientReviewsList));
+        } catch (err) {
+          // Storage quota or restriction
+        }
+      }
+
+      function populateReviewCutSelect() {
+        const select = document.getElementById('reviewCutSelect');
+        if (!select) return;
+        const prev = select.value;
+        const cuts = getAllCuts();
+        select.innerHTML = '';
+
+        cuts.forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c.title;
+          opt.textContent = `${c.title} (${c.aspect})`;
+          select.appendChild(opt);
+        });
+
+        if (prev && Array.from(select.options).some((o) => o.value === prev)) {
+          select.value = prev;
+        }
+      }
+
+      function renderClientReviews() {
+        const container = document.getElementById('clientReviewsList');
+        if (!container) return;
+        container.innerHTML = '';
+
+        clientReviewsList.forEach((rev) => {
+          const card = document.createElement('blockquote');
+          card.className = 'card-light lift-card calm-transition rounded-[20px] p-6 flex flex-col justify-between gap-5 m-0';
+
+          const isApproved = rev.impression === 'Approved as Cut';
+          const statusStyle = isApproved
+            ? 'bg-[#0066cc]/10 text-[#0066cc] border border-[#0066cc]/25'
+            : 'bg-black/[0.04] text-[var(--ink-light)] border hairline-light';
+
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[10.5px] px-2.5 py-0.5 rounded-full ${statusStyle}">${escapeHtml(rev.impression)}</span>
+                <span class="font-mono text-[10.5px] text-[var(--ink-light-muted)] truncate">${escapeHtml(rev.timecode || 'Full Cut')}</span>
+              </div>
+              <p class="mt-2 font-mono text-[11px] text-[var(--ink-light-muted)] truncate">
+                CUT: ${escapeHtml(rev.cutTitle)}
+              </p>
+              <p class="mt-3.5 text-[14.5px] leading-[1.58] text-[var(--ink-light)]">
+                “${escapeHtml(rev.notes)}”
+              </p>
+            </div>
+          `;
+
+          const foot = document.createElement('footer');
+          foot.className = 'pt-4 border-t hairline-light flex items-center justify-between gap-3';
+
+          const authorInfo = document.createElement('div');
+          authorInfo.className = 'min-w-0';
+          authorInfo.innerHTML = `
+            <div class="text-[13.5px] font-semibold text-[var(--ink-light)] truncate">${escapeHtml(rev.author)}</div>
+            <div class="text-[12px] text-[var(--ink-light-muted)] truncate">${escapeHtml(rev.roleCompany)}</div>
+          `;
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'calm-transition font-mono text-[11px] px-3 py-1 rounded-full input-light hover:border-black/30 shrink-0 cursor-pointer';
+          copyBtn.textContent = 'Copy Note';
+          copyBtn.addEventListener('click', () => {
+            const noteText = `[${rev.impression}] ${rev.cutTitle}${rev.timecode ? ` (${rev.timecode})` : ''}\n"${rev.notes}" — ${rev.author}, ${rev.roleCompany}`;
+            copyTextSafe(noteText, `Copied review from ${rev.author}.`);
+          });
+
+          foot.appendChild(authorInfo);
+          foot.appendChild(copyBtn);
+          card.appendChild(foot);
+          container.appendChild(card);
+        });
+      }
+
+      function buildReviewsSummaryText() {
+        return clientReviewsList
+          .map((r, i) => `${i + 1}. ${r.author} (${r.roleCompany}) — ${r.cutTitle} [${r.impression}${r.timecode ? ` · ${r.timecode}` : ''}]\n   "${r.notes}"`)
+          .join('\n\n');
+      }
+
+      function buildReviewsMarkdownText() {
+        return [
+          '# Rabin — Client Reviews & Sign-Off Notes',
+          '',
+          ...clientReviewsList.map((r) => [
+            `## ${r.cutTitle} — ${r.impression}`,
+            `- **Reviewer:** ${r.author} (${r.roleCompany})`,
+            `- **Timestamp / Scene:** ${r.timecode || 'General'}`,
+            `> ${r.notes}`,
+            ''
+          ].join('\n'))
+        ].join('\n');
+      }
+
+      function openReviewExport(title, payload) {
+        currentExportPayload = payload;
+        const drawer = document.getElementById('reviewExportDrawer');
+        const heading = document.getElementById('reviewExportTitle');
+        const pre = document.getElementById('reviewExportPre');
+        if (heading) heading.textContent = title;
+        if (pre) pre.textContent = payload;
+        if (drawer) drawer.classList.remove('hidden');
+      }
+
+      /* -------------------------------------------------------------------
+         11. LOCAL CUT LAB (FILE INSPECTION, ADD CLIP, SESSION JSON)
+         ------------------------------------------------------------------- */
+      let labSelectedFile = null;
+      let labInspectedSpec = {
+        runtimeSec: 20,
+        runtimeLabel: '00:20',
+        fps: 24,
+        fpsLabel: '24 FPS',
+        deliverable: 'Local Clip · Auto Aspect',
+        aspect: '9:16'
+      };
+
+      function inspectLabVideo(file) {
+        const tempUrl = URL.createObjectURL(file);
+        const probe = document.createElement('video');
+        probe.preload = 'metadata';
+        probe.muted = true;
+        probe.playsInline = true;
+
+        const specLabel = document.getElementById('cutLabFileSpec');
+        const aspectSel = document.getElementById('cutLabAspectSelect');
+        const catSel = document.getElementById('cutLabCategorySelect');
+
+        probe.onloadedmetadata = () => {
+          const w = probe.videoWidth || 0;
+          const h = probe.videoHeight || 0;
+          const dur = Number.isFinite(probe.duration) && probe.duration > 0 ? probe.duration : 20;
+          const vertical = h > w && w > 0;
+          const aspect = vertical ? '9:16' : '16:9';
+          const resStr = w > 0 && h > 0 ? `${w}×${h}` : 'Local Source';
+
+          labInspectedSpec = {
+            runtimeSec: dur,
+            runtimeLabel: formatMmSs(dur),
+            fps: 24,
+            fpsLabel: '24 FPS',
+            deliverable: `${aspect} Local · ${resStr}`,
+            aspect
+          };
+
+          if (aspectSel) aspectSel.value = aspect;
+          if (catSel && w > 0) {
+            catSel.value = vertical ? 'Short-Form (9:16)' : 'Widescreen (16:9)';
+          }
+          if (specLabel) {
+            specLabel.textContent = `${resStr} · ${aspect} · ${formatMmSs(dur)}`;
+          }
+          URL.revokeObjectURL(tempUrl);
+        };
+
+        probe.onerror = () => {
+          labInspectedSpec = {
+            runtimeSec: 20,
+            runtimeLabel: '00:20',
+            fps: 24,
+            fpsLabel: '24 FPS',
+            deliverable: 'Local Source · Check Codec',
+            aspect: aspectSel ? aspectSel.value : '9:16'
+          };
+          if (specLabel) {
+            specLabel.textContent = 'Metadata fallback active — preview will guard if unsupported';
+          }
+          URL.revokeObjectURL(tempUrl);
+        };
+
+        probe.src = tempUrl;
+      }
+
+      function stageLabFile(file) {
+        if (!file) return;
+        const ok = file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name);
+        if (!ok) {
+          notifyStatus('Please choose an .mp4, .webm, or .mov video file.', true);
+          return;
+        }
+
+        labSelectedFile = file;
+        const fileLabel = document.getElementById('cutLabFileLabel');
+        const titleInput = document.getElementById('cutLabTitleInput');
+        const mb = (file.size / (1024 * 1024)).toFixed(1);
+
+        if (fileLabel) fileLabel.textContent = `${file.name} (${mb} MB)`;
+        if (titleInput && !titleInput.value.trim()) {
+          titleInput.value = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
+        }
+        inspectLabVideo(file);
+      }
+
+      function removeLocalClip(id) {
+        const index = sessionClips.findIndex((c) => c.id === id);
+        if (index === -1) return;
+        const [removed] = sessionClips.splice(index, 1);
+        if (removed && removed.videoUrl) {
+          try {
+            URL.revokeObjectURL(removed.videoUrl);
+          } catch (e) {
+            // Safe cleanup
+          }
+        }
+        renderCutsArchive();
+        notifyStatus('Removed local clip from session archive.');
+      }
+
+      function openCutLab() {
+        const drawer = document.getElementById('localCutLabDrawer');
+        if (!drawer) return;
+        drawer.classList.remove('hidden');
+        drawer.classList.add('flex');
+      }
+
+      function closeCutLab() {
+        const drawer = document.getElementById('localCutLabDrawer');
+        if (!drawer) return;
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+      }
+
+      /* -------------------------------------------------------------------
+         12. MASTER ANIMATION LOOP
+         ------------------------------------------------------------------- */
+      let lastFrameTime = performance.now();
+
+      function animationLoop(now) {
+        const dt = Math.min(0.1, Math.max(0, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        // 1. Hero Showreel Canvas (when not showing a local video)
+        if (!heroUsingLocalVideo) {
+          const heroCanvas = document.getElementById('heroCadenceCanvas');
+          const prepared = prepareCanvas(heroCanvas);
+          if (prepared) {
+            if (heroStudyPlaying && heroStudyInView && !isReducedMotion()) {
+              heroStudySec += dt;
+            }
+            drawCadenceStudy(prepared.ctx, prepared.width, prepared.height, heroStudySec, heroStudyType, false);
+
+            const beatStep = Math.floor(heroStudySec * 2);
+            const beatNum = (Math.floor(beatStep / 3) % 8) + 1;
+            const beatEl = document.getElementById('heroBeatReadout');
+            const tcEl = document.getElementById('heroTimecodeReadout');
+            if (beatEl) beatEl.textContent = `BEAT ${String(beatNum).padStart(2, '0')} / 08`;
+            if (tcEl) tcEl.textContent = formatSmpte(heroStudySec, 24);
+
+            if (heroStudyPlaying && heroStudyInView && beatStep !== lastTriggeredBeat) {
+              lastTriggeredBeat = beatStep;
+              playSubtleBeatPulse(beatStep);
+            }
+          }
+        } else {
+          const vid = document.getElementById('heroLocalVideo');
+          const tcEl = document.getElementById('heroTimecodeReadout');
+          if (vid && tcEl) tcEl.textContent = formatSmpte(vid.currentTime || 0, 24);
+        }
+
+        // 2. Visible Cut Archive Card Canvases
+        if (!isReducedMotion() && activeCardCanvases.size > 0) {
+          const t = now / 1000;
+          activeCardCanvases.forEach(({ canvas, cut }) => {
+            const p = prepareCanvas(canvas);
+            if (p) {
+              drawCadenceStudy(p.ctx, p.width, p.height, t + cut.title.length * 0.4, cut.studyType, true);
+            }
+          });
+        }
+
+        // 3. Pacing Comparator Canvas
+        const pacingCanvas = document.getElementById('pacingComparatorCanvas');
+        const pacingPrep = prepareCanvas(pacingCanvas);
+        if (pacingPrep) {
+          if (pacingSweepActive && !isReducedMotion() && !document.getElementById('pacingScrubSlider').matches(':active')) {
+            pacingProgress = (pacingProgress + dt * 0.06) % 1;
+            document.getElementById('pacingScrubSlider').value = String(Math.round(pacingProgress * 1000));
+          }
+          drawPacingComparator(pacingPrep.ctx, pacingPrep.width, pacingPrep.height, pacingProgress);
+        }
+
+        // 4. Cinema Lightbox Scrubber & Procedural Canvas
+        if (isLightboxOpen()) {
+          const vid = document.getElementById('lightboxVideoEl');
+          const canvas = document.getElementById('lightboxCanvasEl');
+          const scrubber = document.getElementById('lightboxScrubberInput');
+          const tcDisp = document.getElementById('lightboxTimecodeDisplay');
+
+          if (!vid.classList.contains('hidden')) {
+            const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : lightboxDuration;
+            const cur = vid.currentTime || 0;
+            if (!lightboxScrubbing && dur > 0) {
+              scrubber.value = String(Math.round((cur / dur) * 1000));
+            }
+            tcDisp.textContent = `${formatSmpte(cur, lightboxFps)} / ${formatSmpte(dur, lightboxFps)}`;
+          } else if (!canvas.classList.contains('hidden')) {
+            if (lightboxPlaying && !isReducedMotion() && !lightboxScrubbing) {
+              lightboxCanvasSec = (lightboxCanvasSec + dt) % lightboxDuration;
+            }
+            const lbPrep = prepareCanvas(canvas);
+            const activeCut = currentLightboxIndex >= 0 ? getAllCuts()[currentLightboxIndex] : null;
+            if (lbPrep) {
+              drawCadenceStudy(lbPrep.ctx, lbPrep.width, lbPrep.height, lightboxCanvasSec, activeCut ? activeCut.studyType : 'cadence', false);
+            }
+            if (!lightboxScrubbing && lightboxDuration > 0) {
+              scrubber.value = String(Math.round((lightboxCanvasSec / lightboxDuration) * 1000));
+            }
+            tcDisp.textContent = `${formatSmpte(lightboxCanvasSec, lightboxFps)} / ${formatSmpte(lightboxDuration, lightboxFps)}`;
+          }
+        }
+
+        requestAnimationFrame(animationLoop);
+      }
+
+      /* -------------------------------------------------------------------
+         13. INITIALIZATION & EVENT LISTENERS
+         ------------------------------------------------------------------- */
+      document.addEventListener('DOMContentLoaded', () => {
+        // Restore persisted comfort & motion settings
+        try {
+          const savedComfort = localStorage.getItem(STORAGE_KEYS.comfort);
+          if (savedComfort === 'warm' || savedComfort === 'pure') {
+            applyComfortMode(savedComfort, false);
+          }
+          const savedMotion = localStorage.getItem(STORAGE_KEYS.motion);
+          if (!systemPrefersReduced && (savedMotion === 'reduced' || savedMotion === 'full')) {
+            applyMotionMode(savedMotion, false);
+          } else {
+            applyMotionMode(motionMode, false);
+          }
+        } catch (err) {
+          applyMotionMode(motionMode, false);
+        }
+
+        loadReviewsFromStorage();
+        renderCutsArchive();
+        renderClientReviews();
+
+        // Hero visibility observer
+        const heroStage = document.getElementById('heroStageWrap');
+        if (heroStage && 'IntersectionObserver' in window) {
+          const obs = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                heroStudyInView = entry.isIntersecting;
+              });
+            },
+            { threshold: 0.05 }
+          );
+          obs.observe(heroStage);
+        }
+
+        // Comfort Tint Toggle
+        document.getElementById('comfortTintToggleBtn').addEventListener('click', () => {
+          const next = comfortMode === 'pure' ? 'warm' : 'pure';
+          applyComfortMode(next, true);
+          notifyStatus(next === 'warm' ? 'Low-glare Comfort Tint enabled.' : 'Pure gallery/cinema contrast restored.');
+        });
+
+        // Motion Toggle (Desktop & Mobile)
+        const toggleMotionHandler = () => {
+          const next = motionMode === 'full' ? 'reduced' : 'full';
+          applyMotionMode(next, true);
+          notifyStatus(next === 'full' ? 'Motion animations enabled.' : 'Calm reduced-motion mode enabled.');
+        };
+        document.getElementById('motionPrefToggleBtn').addEventListener('click', toggleMotionHandler);
+        document.getElementById('mobileMotionToggleBtn').addEventListener('click', toggleMotionHandler);
+
+        // Mobile Nav Drawer
+        const mobBtn = document.getElementById('mobileMenuBtn');
+        const mobPanel = document.getElementById('mobileMenuPanel');
+        mobBtn.addEventListener('click', () => {
+          const expanded = mobBtn.getAttribute('aria-expanded') === 'true';
+          mobBtn.setAttribute('aria-expanded', String(!expanded));
+          mobPanel.classList.toggle('hidden', expanded);
+        });
+        document.querySelectorAll('.mobile-nav-item').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobBtn.setAttribute('aria-expanded', 'false');
+            mobPanel.classList.add('hidden');
+          });
+        });
+
+        // Hero Monitor Study Tabs & Local File Loader
+        document.querySelectorAll('.hero-study-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            setHeroStudyType(tab.getAttribute('data-study'));
+          });
+        });
+
+        const heroFileInput = document.getElementById('heroDirectFileInput');
+        document.getElementById('heroLoadVideoBtn').addEventListener('click', () => heroFileInput.click());
+        heroFileInput.addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          loadFileIntoHeroMonitor(f);
+          e.target.value = '';
+        });
+
+        document.getElementById('heroRestoreStudyBtn').addEventListener('click', () => {
+          restoreHeroStudyMode();
+          notifyStatus('Returned Hero Monitor to Cadence Study.');
+        });
+
+        document.getElementById('heroTransportBtn').addEventListener('click', () => {
+          if (heroUsingLocalVideo) {
+            const vid = document.getElementById('heroLocalVideo');
+            if (vid.paused) vid.play().catch(() => {});
+            else vid.pause();
+            setTimeout(syncTransportButtons, 50);
+          } else {
+            if (isReducedMotion()) {
+              notifyStatus('Enable Motion to play rhythm sweep.', true);
+              return;
+            }
+            heroStudyPlaying = !heroStudyPlaying;
+            syncTransportButtons();
+          }
+        });
+
+        document.getElementById('heroAudioPulseBtn').addEventListener('click', (e) => {
+          if (isReducedMotion()) {
+            notifyStatus('Audio pulse is disabled while reduced motion is active.', true);
+            return;
+          }
+          audioPulseActive = !audioPulseActive;
+          if (audioPulseActive) unlockAudioContext();
+
+          const btn = e.currentTarget;
+          const dot = document.getElementById('heroAudioIndicator');
+          const lbl = document.getElementById('heroAudioPulseLabel');
+          btn.setAttribute('aria-pressed', String(audioPulseActive));
+          if (dot) dot.style.backgroundColor = audioPulseActive ? '#0071e3' : '#6e6e73';
+          if (lbl) lbl.textContent = audioPulseActive ? 'Audio Pulse: On' : 'Enable Audio Pulse';
+          notifyStatus(audioPulseActive ? 'Subtle audio beat pulse enabled.' : 'Audio beat pulse muted.');
+        });
+
+        // Selected Cuts Filter Bar
+        document.getElementById('cutFilterBar').addEventListener('click', (e) => {
+          const btn = e.target.closest('.cut-filter-btn');
+          if (!btn) return;
+          selectedCategory = btn.getAttribute('data-category');
+
+          document.querySelectorAll('.cut-filter-btn').forEach((b) => {
+            const active = b.getAttribute('data-category') === selectedCategory;
+            b.setAttribute('aria-selected', String(active));
+            b.className = active
+              ? 'cut-filter-btn calm-transition px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#0066cc] text-white cursor-pointer'
+              : 'cut-filter-btn calm-transition px-3.5 py-1.5 rounded-full text-[12.5px] font-medium card-light text-[var(--ink-light)] hover:border-black/25 cursor-pointer';
+          });
+
+          renderCutsArchive();
+        });
+
+        // Cinema Lightbox Controls
+        document.getElementById('lightboxCloseBtn').addEventListener('click', closeCinemaLightbox);
+        document.getElementById('lightboxPrevBtn').addEventListener('click', () => renderCutIntoLightbox(currentLightboxIndex - 1));
+        document.getElementById('lightboxNextBtn').addEventListener('click', () => renderCutIntoLightbox(currentLightboxIndex + 1));
+        document.getElementById('lightboxPlayBtn').addEventListener('click', toggleLightboxPlayback);
+        document.getElementById('lightboxStepBackBtn').addEventListener('click', () => nudgeLightboxFrame(-1));
+        document.getElementById('lightboxStepFwdBtn').addEventListener('click', () => nudgeLightboxFrame(1));
+
+        document.getElementById('cinemaLightbox').addEventListener('click', (e) => {
+          if (e.target.id === 'cinemaLightbox') closeCinemaLightbox();
+        });
+
+        const lbScrubber = document.getElementById('lightboxScrubberInput');
+        lbScrubber.addEventListener('pointerdown', () => {
+          lightboxScrubbing = true;
+        });
+        lbScrubber.addEventListener('input', () => {
+          const ratio = Number(lbScrubber.value) / 1000;
+          const vid = document.getElementById('lightboxVideoEl');
+          if (!vid.classList.contains('hidden')) {
+            const dur = Number.isFinite(vid.duration) && vid.duration > 0 ? vid.duration : lightboxDuration;
+            vid.currentTime = ratio * dur;
+          } else {
+            lightboxCanvasSec = ratio * lightboxDuration;
+          }
+        });
+        const endScrub = () => {
+          lightboxScrubbing = false;
+        };
+        lbScrubber.addEventListener('pointerup', endScrub);
+        lbScrubber.addEventListener('change', endScrub);
+
+        // Jump from Lightbox to Review Composer pre-selecting this cut
+        document.getElementById('lightboxLeaveReviewBtn').addEventListener('click', () => {
+          const activeCut = currentLightboxIndex >= 0 ? getAllCuts()[currentLightboxIndex] : null;
+          closeCinemaLightbox();
+          if (activeCut) {
+            const sel = document.getElementById('reviewCutSelect');
+            if (sel) sel.value = activeCut.title;
+          }
+          const revSection = document.getElementById('reviews');
+          if (revSection) revSection.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth' });
+          setTimeout(() => {
+            const authorInput = document.getElementById('reviewAuthorInput');
+            if (authorInput) authorInput.focus();
+          }, 260);
+        });
+
+        // Pacing & Craft Comparator Controls
+        const rawBtn = document.getElementById('modeRawAssemblyBtn');
+        const pacedBtn = document.getElementById('modePacedCutBtn');
+        rawBtn.addEventListener('click', () => {
+          isRabinPacedCut = false;
+          rawBtn.setAttribute('aria-pressed', 'true');
+          pacedBtn.setAttribute('aria-pressed', 'false');
+          rawBtn.className = 'calm-transition px-3.5 py-1.5 rounded-full text-[12px] font-medium bg-[#0066cc] text-white cursor-pointer';
+          pacedBtn.className = 'calm-transition px-3.5 py-1.5 rounded-full text-[12px] font-medium border hairline-dark bg-transparent text-[var(--ink-dark-muted)] hover:text-[var(--ink-dark)] cursor-pointer';
+        });
+        pacedBtn.addEventListener('click', () => {
+          isRabinPacedCut = true;
+          pacedBtn.setAttribute('aria-pressed', 'true');
+          rawBtn.setAttribute('aria-pressed', 'false');
+          pacedBtn.className = 'calm-transition px-3.5 py-1.5 rounded-full text-[12px] font-medium bg-[#0066cc] text-white cursor-pointer';
+          rawBtn.className = 'calm-transition px-3.5 py-1.5 rounded-full text-[12px] font-medium border hairline-dark bg-transparent text-[var(--ink-dark-muted)] hover:text-[var(--ink-dark)] cursor-pointer';
+        });
+
+        const pacingSlider = document.getElementById('pacingScrubSlider');
+        pacingSlider.addEventListener('input', () => {
+          pacingProgress = Number(pacingSlider.value) / 1000;
+        });
+
+        document.getElementById('pacingAutoToggleBtn').addEventListener('click', () => {
+          if (isReducedMotion()) {
+            notifyStatus('Enable Motion for continuous sweep.', true);
+            return;
+          }
+          pacingSweepActive = !pacingSweepActive;
+          document.getElementById('pacingAutoLabel').textContent = pacingSweepActive ? 'Pause Sweep' : 'Auto Sweep';
+        });
+
+        document.querySelectorAll('.pacing-pillar-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pIdx = Number(btn.getAttribute('data-pillar') || '0');
+            activePillarIndex = pIdx;
+            pacingProgress = pillarPositions[pIdx] ?? 0.14;
+            pacingSlider.value = String(Math.round(pacingProgress * 1000));
+
+            document.querySelectorAll('.pacing-pillar-btn').forEach((b, i) => {
+              b.className = i === pIdx
+                ? 'pacing-pillar-btn calm-transition lift-card text-left rounded-[14px] p-4 bg-[var(--input-dark)] border border-[#0071e3]/70 cursor-pointer'
+                : 'pacing-pillar-btn calm-transition lift-card text-left rounded-[14px] p-4 bg-[var(--input-dark)] border hairline-dark hover:border-white/25 cursor-pointer';
+            });
+          });
+        });
+
+        // Client Review Composer Submission
+        document.getElementById('clientReviewForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const cutTitle = document.getElementById('reviewCutSelect').value;
+          const impression = document.getElementById('reviewImpressionSelect').value;
+          const authorInput = document.getElementById('reviewAuthorInput');
+          const roleInput = document.getElementById('reviewRoleCompanyInput');
+          const tcInput = document.getElementById('reviewTimecodeInput');
+          const notesInput = document.getElementById('reviewNotesTextarea');
+
+          const authorErr = document.getElementById('reviewAuthorError');
+          const roleErr = document.getElementById('reviewRoleError');
+          const notesErr = document.getElementById('reviewNotesError');
+
+          const author = authorInput.value.trim();
+          const roleCompany = roleInput.value.trim();
+          const timecode = tcInput.value.trim();
+          const notes = notesInput.value.trim();
+
+          let valid = true;
+          if (!author) {
+            authorErr.textContent = 'Please enter your name.';
+            authorErr.classList.remove('hidden');
+            valid = false;
+          } else {
+            authorErr.classList.add('hidden');
+          }
+
+          if (!roleCompany) {
+            roleErr.textContent = 'Please enter your role and company/channel.';
+            roleErr.classList.remove('hidden');
+            valid = false;
+          } else {
+            roleErr.classList.add('hidden');
+          }
+
+          if (!notes || notes.length < 6) {
+            notesErr.textContent = 'Please write a brief review note.';
+            notesErr.classList.remove('hidden');
+            valid = false;
+          } else {
+            notesErr.classList.add('hidden');
+          }
+
+          if (!valid) {
+            notifyStatus('Please complete the required review fields.', true);
+            return;
+          }
+
+          const created = {
+            id: `rev-${Date.now()}`,
+            cutTitle,
+            impression,
+            timecode,
+            author,
+            roleCompany,
+            notes
+          };
+
+          clientReviewsList.unshift(created);
+          saveReviewsToStorage();
+          renderClientReviews();
+
+          authorInput.value = '';
+          roleInput.value = '';
+          tcInput.value = '';
+          notesInput.value = '';
+          notifyStatus(`Published review from ${author}.`);
+        });
+
+        document.getElementById('resetSavedReviewsBtn').addEventListener('click', () => {
+          clientReviewsList = [...seedReviews];
+          saveReviewsToStorage();
+          renderClientReviews();
+          notifyStatus('Restored default client reviews.');
+        });
+
+        document.getElementById('copyAllReviewsSummaryBtn').addEventListener('click', () => {
+          const summary = buildReviewsSummaryText();
+          openReviewExport('Review Summary (Text)', summary);
+          copyTextSafe(summary, 'Copied full client review summary.');
+        });
+
+        document.getElementById('exportReviewsJsonBtn').addEventListener('click', () => {
+          const jsonStr = JSON.stringify(clientReviewsList, null, 2);
+          openReviewExport('Client Reviews (JSON)', jsonStr);
+        });
+
+        document.getElementById('exportReviewsMdBtn').addEventListener('click', () => {
+          const mdStr = buildReviewsMarkdownText();
+          openReviewExport('Client Reviews (Markdown)', mdStr);
+        });
+
+        document.getElementById('copyExportPayloadBtn').addEventListener('click', () => {
+          copyTextSafe(currentExportPayload, 'Copied exported review payload.');
+        });
+
+        document.getElementById('hideExportDrawerBtn').addEventListener('click', () => {
+          document.getElementById('reviewExportDrawer').classList.add('hidden');
+        });
+
+        // Project Brief & Scope Builder
+        const briefForm = document.getElementById('scopeBriefForm');
+        briefForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameInput = document.getElementById('briefClientName');
+          const contactInput = document.getElementById('briefClientContact');
+          const formatSel = document.getElementById('briefFormatSelect');
+          const turnaroundSel = document.getElementById('briefTurnaroundSelect');
+          const refInput = document.getElementById('briefReferenceInput');
+          const notesInput = document.getElementById('briefNotesInput');
+
+          const nameErr = document.getElementById('briefNameError');
+          const contactErr = document.getElementById('briefContactError');
+          const notesErr = document.getElementById('briefNotesError');
+
+          const clientName = nameInput.value.trim();
+          const clientContact = contactInput.value.trim();
+          const formatScope = formatSel.value;
+          const turnaround = turnaroundSel.value;
+          const reference = refInput.value.trim();
+          const notes = notesInput.value.trim();
+
+          let ok = true;
+          if (!clientName) {
+            nameErr.textContent = 'Please enter your name.';
+            nameErr.classList.remove('hidden');
+            ok = false;
+          } else {
+            nameErr.classList.add('hidden');
+          }
+
+          if (!clientContact || clientContact.length < 3) {
+            contactErr.textContent = 'Please provide an email or reply handle.';
+            contactErr.classList.remove('hidden');
+            ok = false;
+          } else {
+            contactErr.classList.add('hidden');
+          }
+
+          if (!notes || notes.length < 8) {
+            notesErr.textContent = 'Please describe your editorial goals or deliverables.';
+            notesErr.classList.remove('hidden');
+            ok = false;
+          } else {
+            notesErr.classList.add('hidden');
+          }
+
+          if (!ok) {
+            notifyStatus('Please complete the required brief fields.', true);
+            return;
+          }
+
+          const briefText = [
+            'PROJECT BRIEF — RABIN EDITORIAL',
+            `Client: ${clientName} (${clientContact})`,
+            `Format Scope: ${formatScope}`,
+            `Turnaround Pace: ${turnaround}`,
+            `Reference / Footage: ${reference || 'To be shared'}`,
+            `Goals & Deliverables: ${notes}`
+          ].join('\n');
+
+          document.getElementById('briefOutputPre').textContent = briefText;
+          document.getElementById('briefOutputPanel').classList.remove('hidden');
+
+          const mailBtn = document.getElementById('briefMailtoBtn');
+          mailBtn.href = `mailto:rabin@rabin-edit.example?subject=${encodeURIComponent(`Brief: ${formatScope} (${turnaround})`)}&body=${encodeURIComponent(briefText)}`;
+
+          copyTextSafe(briefText, 'Brief generated and copied to clipboard.');
+        });
+
+        document.getElementById('copyBriefOutputBtn').addEventListener('click', () => {
+          const text = document.getElementById('briefOutputPre').textContent;
+          copyTextSafe(text, 'Copied project brief.');
+        });
+
+        document.getElementById('resetBriefFormBtn').addEventListener('click', () => {
+          briefForm.reset();
+          document.getElementById('briefNameError').classList.add('hidden');
+          document.getElementById('briefContactError').classList.add('hidden');
+          document.getElementById('briefNotesError').classList.add('hidden');
+          document.getElementById('briefOutputPanel').classList.add('hidden');
+          notifyStatus('Cleared project brief fields.');
+        });
+
+        document.querySelectorAll('.desk-copy-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-copy-target');
+            const el = document.getElementById(targetId);
+            if (el) copyTextSafe(el.textContent.trim(), `Copied ${el.textContent.trim()}`);
+          });
+        });
+
+        // Local Cut Lab Drawer Controls
+        document.getElementById('openCutLabBtn').addEventListener('click', openCutLab);
+        document.getElementById('inlineCutLabTrigger').addEventListener('click', openCutLab);
+        document.getElementById('closeCutLabBtn').addEventListener('click', closeCutLab);
+        document.getElementById('localCutLabDrawer').addEventListener('click', (e) => {
+          if (e.target.id === 'localCutLabDrawer') closeCutLab();
+        });
+
+        const labDrop = document.getElementById('cutLabDropzone');
+        const labFileInput = document.getElementById('cutLabFileInput');
+        labDrop.addEventListener('click', () => labFileInput.click());
+        labDrop.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            labFileInput.click();
+          }
+        });
+        labDrop.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          labDrop.classList.add('border-[#0071e3]');
+        });
+        labDrop.addEventListener('dragleave', () => {
+          labDrop.classList.remove('border-[#0071e3]');
+        });
+        labDrop.addEventListener('drop', (e) => {
+          e.preventDefault();
+          labDrop.classList.remove('border-[#0071e3]');
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          stageLabFile(f);
+        });
+        labFileInput.addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          stageLabFile(f);
+        });
+
+        document.getElementById('cutLabAddForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!labSelectedFile) {
+            notifyStatus('Select an .mp4, .webm, or .mov file first.', true);
+            return;
+          }
+
+          const title = document.getElementById('cutLabTitleInput').value.trim() || labSelectedFile.name;
+          const category = document.getElementById('cutLabCategorySelect').value;
+          const aspect = document.getElementById('cutLabAspectSelect').value;
+          const notes = document.getElementById('cutLabNotesInput').value.trim() ||
+            'Local screening clip loaded in-browser for pacing, framing, and client review.';
+
+          const blobUrl = URL.createObjectURL(labSelectedFile);
+          const newClip = {
+            id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            title,
+            category,
+            aspect,
+            fps: labInspectedSpec.fps,
+            fpsLabel: labInspectedSpec.fpsLabel,
+            runtimeSec: labInspectedSpec.runtimeSec,
+            runtimeLabel: labInspectedSpec.runtimeLabel,
+            deliverable: labInspectedSpec.deliverable,
+            notes,
+            studyType: 'cadence',
+            videoUrl: blobUrl,
+            isLocalClip: true,
+            decodeError: false
+          };
+
+          sessionClips.unshift(newClip);
+          labSelectedFile = null;
+          e.target.reset();
+          document.getElementById('cutLabFileLabel').textContent = 'Drop .mp4, .webm, or .mov — or click to select';
+          document.getElementById('cutLabFileSpec').textContent = 'Reads resolution, aspect ratio & runtime in browser';
+          closeCutLab();
+
+          selectedCategory = 'All';
+          document.querySelectorAll('.cut-filter-btn').forEach((b) => {
+            const active = b.getAttribute('data-category') === 'All';
+            b.setAttribute('aria-selected', String(active));
+            b.className = active
+              ? 'cut-filter-btn calm-transition px-3.5 py-1.5 rounded-full text-[12.5px] font-medium bg-[#0066cc] text-white cursor-pointer'
+              : 'cut-filter-btn calm-transition px-3.5 py-1.5 rounded-full text-[12.5px] font-medium card-light text-[var(--ink-light)] hover:border-black/25 cursor-pointer';
+          });
+
+          renderCutsArchive();
+          notifyStatus(`Added "${newClip.title}" to Selected Cuts.`);
+        });
+
+        // Session JSON Export / Import inside Local Cut Lab
+        const stateArea = document.getElementById('labStateJsonArea');
+        document.getElementById('labExportStateBtn').addEventListener('click', () => {
+          const snapshot = {
+            comfortMode,
+            motionMode,
+            reviews: clientReviewsList,
+            localCutSpecs: sessionClips.map((c) => ({
+              title: c.title,
+              category: c.category,
+              aspect: c.aspect,
+              runtimeLabel: c.runtimeLabel,
+              deliverable: c.deliverable,
+              notes: c.notes
+            }))
+          };
+          const serialized = JSON.stringify(snapshot, null, 2);
+          stateArea.value = serialized;
+          copyTextSafe(serialized, 'Exported session JSON and copied to clipboard.');
+        });
+
+        document.getElementById('labImportStateBtn').addEventListener('click', () => {
+          const raw = stateArea.value.trim();
+          if (!raw) {
+            notifyStatus('Paste session JSON into the box first.', true);
+            return;
+          }
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.reviews) && parsed.reviews.length > 0) {
+              clientReviewsList = parsed.reviews.map((r, i) => ({
+                id: r.id || `imp-${Date.now()}-${i}`,
+                cutTitle: String(r.cutTitle || 'Selected Cut'),
+                impression: String(r.impression || 'Approved as Cut'),
+                timecode: String(r.timecode || ''),
+                author: String(r.author || 'Client'),
+                roleCompany: String(r.roleCompany || 'Reviewer'),
+                notes: String(r.notes || '')
+              }));
+              saveReviewsToStorage();
+              renderClientReviews();
+            }
+            if (parsed.comfortMode === 'warm' || parsed.comfortMode === 'pure') {
+              applyComfortMode(parsed.comfortMode, true);
+            }
+            if (parsed.motionMode === 'reduced' || parsed.motionMode === 'full') {
+              applyMotionMode(parsed.motionMode, true);
+            }
+            notifyStatus('Imported session state cleanly.');
+          } catch (err) {
+            notifyStatus('Invalid JSON format in session box.', true);
+          }
+        });
+
+        // Global Keyboard Shortcuts (Esc, Space, Left/Right arrows in Lightbox)
+        document.addEventListener('keydown', (e) => {
+          const labOpen = !document.getElementById('localCutLabDrawer').classList.contains('hidden');
+          if (e.key === 'Escape') {
+            if (isLightboxOpen()) closeCinemaLightbox();
+            else if (labOpen) closeCutLab();
+            return;
+          }
+
+          if (!isLightboxOpen()) return;
+          if (e.key === ' ') {
+            e.preventDefault();
+            toggleLightboxPlayback();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            renderCutIntoLightbox(currentLightboxIndex - 1);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            renderCutIntoLightbox(currentLightboxIndex + 1);
+          }
+        });
+
+        // Revoke active object URLs on page unload
+        window.addEventListener('beforeunload', () => {
+          if (heroLocalObjectUrl) {
+            try {
+              URL.revokeObjectURL(heroLocalObjectUrl);
+            } catch (e) {
+              // Safe cleanup
+            }
+          }
+          sessionClips.forEach((c) => {
+            if (c.videoUrl) {
+              try {
+                URL.revokeObjectURL(c.videoUrl);
+              } catch (e) {
+                // Safe cleanup
+              }
+            }
+          });
+        });
+
+        requestAnimationFrame(animationLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
